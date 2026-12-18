@@ -1,0 +1,116 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { useCart, cartSubtotal, lineKey } from "@/lib/cart-store";
+import { calcTotals, FREE_SHIPPING_THRESHOLD } from "@repo/api-client";
+import { getCoupon } from "@repo/api-client";
+import { formatBDT } from "@repo/api-client";
+import { Button } from "@repo/ui";
+import { Input } from "@repo/ui";
+import { EmptyState } from "@repo/ui";
+import { Skeleton } from "@repo/ui";
+
+export function CartView() {
+  const lines = useCart((s) => s.lines);
+  const coupon = useCart((s) => s.coupon);
+  const setQty = useCart((s) => s.setQty);
+  const remove = useCart((s) => s.remove);
+  const setCoupon = useCart((s) => s.setCoupon);
+  const [mounted, setMounted] = useState(false);
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) return <Skeleton className="h-64 w-full" />;
+  if (lines.length === 0) {
+    return (
+      <EmptyState
+        title="আপনার কার্ট খালি"
+        description="পছন্দের পণ্য যোগ করে শুরু করুন।"
+        action={<Link href="/" className="font-semibold text-brand">কেনাকাটা শুরু করুন</Link>}
+      />
+    );
+  }
+
+  const subtotal = cartSubtotal(lines);
+  const totals = calcTotals(subtotal, { coupon });
+  const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+
+  async function applyCode() {
+    const c = await getCoupon(code);
+    if (!c) return setMsg("কুপন কোডটি সঠিক নয়");
+    if (subtotal < c.minSubtotal) return setMsg(`এই কুপনে সর্বনিম্ন ${formatBDT(c.minSubtotal)} কেনাকাটা লাগবে`);
+    setCoupon(c);
+    setMsg(`${c.label} প্রয়োগ হয়েছে`);
+  }
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <ul className="divide-y divide-line">
+        {lines.map((l) => {
+          const k = lineKey(l.product.id, l.size);
+          return (
+            <li key={k} className="flex gap-4 py-4">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-card bg-line/40">
+                <Image src={l.product.images[0]} alt={l.product.name} fill sizes="96px" className="object-cover" />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col justify-between">
+                <div>
+                  <p className="font-medium">{l.product.name}</p>
+                  {l.size && <p className="text-xs text-muted">সাইজ: {l.size}</p>}
+                  <p className="text-sm">{formatBDT(l.product.price.amount)}</p>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center rounded-full border border-line">
+                    <button type="button" aria-label="কমান" onClick={() => setQty(k, l.qty - 1)} className="p-1.5"><Minus size={14} /></button>
+                    <span className="w-7 text-center text-sm" aria-live="polite">{l.qty}</span>
+                    <button type="button" aria-label="বাড়ান" onClick={() => setQty(k, l.qty + 1)} className="p-1.5"><Plus size={14} /></button>
+                  </div>
+                  <button type="button" onClick={() => remove(k)} className="flex items-center gap-1 text-sm text-red-600 hover:underline">
+                    <Trash2 size={14} /> সরান
+                  </button>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <aside className="space-y-5 rounded-card border border-line p-5 lg:sticky lg:top-24 lg:self-start">
+        <div className="space-y-2">
+          <p className="text-sm">
+            {remaining > 0 ? <>ফ্রি ডেলিভারির জন্য আর <strong>{formatBDT(remaining)}</strong> বাকি</> : "আপনি ফ্রি ডেলিভারি পাচ্ছেন 🎉"}
+          </p>
+          <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+            <div className="h-full bg-brand transition-all motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="coupon" className="text-sm font-medium">কুপন কোড</label>
+          <div className="mt-1.5 flex gap-2">
+            <Input id="coupon" value={code} onChange={(e) => setCode(e.target.value)} placeholder="যেমন SAVE10" />
+            <Button variant="outline" onClick={applyCode}>প্রয়োগ</Button>
+          </div>
+          {msg && <p role="status" className="mt-2 text-xs text-muted">{msg}</p>}
+        </div>
+
+        <dl className="space-y-2 text-sm">
+          <div className="flex justify-between"><dt className="text-muted">সাবটোটাল</dt><dd>{formatBDT(totals.subtotal)}</dd></div>
+          {totals.discount > 0 && <div className="flex justify-between text-emerald-600"><dt>ছাড়</dt><dd>−{formatBDT(totals.discount)}</dd></div>}
+          <div className="flex justify-between"><dt className="text-muted">ডেলিভারি</dt><dd>{totals.shipping === 0 ? "ফ্রি" : formatBDT(totals.shipping)}</dd></div>
+          <div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>মোট</dt><dd>{formatBDT(totals.total)}</dd></div>
+        </dl>
+
+        <Link href="/checkout" className="block w-full rounded-full bg-brand py-3 text-center font-semibold text-brand-fg hover:opacity-90">
+          চেকআউটে যান
+        </Link>
+        {coupon && <p className="text-xs text-muted">প্রয়োগকৃত কুপন: {coupon.code}</p>}
+      </aside>
+    </div>
+  );
+}

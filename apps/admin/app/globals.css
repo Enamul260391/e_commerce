@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-brand: 15 118 110;     /* teal-700 */
+  --color-brand-fg: 255 255 255;
+  --color-surface: 255 255 255;
+  --color-ink: 17 24 39;
+  --color-muted: 107 114 128;
+  --color-line: 229 231 235;
+  --radius-card: 0.875rem;
+}
+
+body {
+  @apply bg-surface text-ink antialiased;
+}
