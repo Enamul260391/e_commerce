@@ -11,6 +11,11 @@ apps/admin/public/uploads/*
 # next.js
 /.next/
 /out/
+**/.next/
+
+# turborepo
+.turbo/
+**/.turbo/
 
 # env files
 .env
@@ -18,3 +23,11 @@ apps/admin/public/uploads/*
 
 # typescript
 *.tsbuildinfo
+**/*.tsbuildinfo
+apps/*/tsconfig.tsbuildinfo
+
+# build / test caches
+**/dist/
+**/coverage/
+**/.vercel/
+*.log

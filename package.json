@@ -5,19 +5,29 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "lint": "turbo lint --concurrency=2",
+    "lint": "turbo run lint --concurrency=2 --output-logs=errors-only",
+    "lint:staged": "lint-staged",
     "test": "turbo test",
-    "typecheck": "turbo typecheck --concurrency=2",
-    "check": "turbo typecheck lint --concurrency=2",
+    "typecheck": "turbo run typecheck --concurrency=2 --output-logs=errors-only",
+    "check": "turbo run lint typecheck --concurrency=2 --output-logs=errors-only",
     "format": "prettier --write .",
     "prepare": "husky",
     "test:e2e": "turbo test:e2e"
+  },
+  "lint-staged": {
+    "apps/admin/**/*.{ts,tsx,js,jsx,cjs,mjs}": "pnpm --filter admin exec eslint",
+    "apps/storefront/**/*.{ts,tsx,js,jsx,cjs,mjs}": "pnpm --filter storefront exec eslint",
+    "packages/api-client/**/*.{ts,tsx,js,jsx,cjs,mjs}": "pnpm --filter @repo/api-client exec eslint --config ../config/eslint-preset.cjs",
+    "packages/config/**/*.{ts,tsx,js,jsx,cjs,mjs}": "pnpm --filter @repo/config exec eslint --config eslint-preset.cjs",
+    "packages/types/**/*.{ts,tsx,js,jsx,cjs,mjs}": "pnpm --filter @repo/types exec eslint --config ../config/eslint-preset.cjs",
+    "packages/ui/**/*.{ts,tsx,js,jsx,cjs,mjs}": "pnpm --filter @repo/ui exec eslint --config ../config/eslint-preset.cjs"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "8.20.0",
     "@typescript-eslint/parser": "8.20.0",
     "eslint": "8.57.1",
     "husky": "9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "3.4.2",
     "turbo": "2.11.17",
     "typescript": "5.7.2"

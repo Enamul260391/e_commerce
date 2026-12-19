@@ -1,10 +1,7 @@
 #!/usr/bin/env sh
-# tsc + next lint are memory hungry. On this 8 GB machine, turbo's default
-# concurrency (10) started all 8 tasks at once and killed them with
-# "Fatal process out of memory: Zone". Keep concurrency at 2 and only check
-# the packages that changed (plus anything that depends on them).
-if git rev-parse --verify HEAD >/dev/null 2>&1; then
-  pnpm turbo typecheck lint --concurrency=2 --filter=...[HEAD]
-else
-  pnpm turbo typecheck lint --concurrency=2
-fi
+# Only lint the staged files. Running `turbo run typecheck lint` across all
+# 6 packages on every commit needs more memory than this machine has and used
+# to die with "Fatal process out of memory: Zone".
+# Full-workspace checks stay available manually / in CI via `pnpm check`.
+export NODE_OPTIONS="--max-old-space-size=4096"
+pnpm exec lint-staged --concurrent 1
