@@ -17,6 +17,7 @@ export const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/categories", label: "ক্যাটেগরি", roles: ["owner", "manager"] },
   { href: "/customers", label: "গ্রাহক", roles: ["owner", "manager"] },
   { href: "/coupons", label: "কুপন", roles: ["owner", "manager"] },
+  { href: "/banners", label: "ব্যানার ও CMS", roles: ["owner", "manager"] },
   { href: "/staff", label: "স্টাফ ও রোল", roles: ["owner"] },
   { href: "/settings", label: "সেটিংস", roles: ["owner"] },
   { href: "/super", label: "Tenants", roles: ["super"] },

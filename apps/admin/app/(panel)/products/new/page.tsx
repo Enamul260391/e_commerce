@@ -10,7 +10,7 @@ export default async function NewProductPage() {
       <h1 className="text-2xl font-bold">নতুন পণ্য</h1>
       <ProductForm
         categories={categories}
-        defaults={{ name: "", slug: "", brand: "", categoryId: "", price: "", compareAt: "", stock: "0", sizes: "", description: "", published: false, seoTitle: "", seoDescription: "" }}
+        defaults={{ name: "", slug: "", brand: "", categoryId: "", price: "", compareAt: "", stock: "0", sizes: "", colors: "", description: "", published: false, seoTitle: "", seoDescription: "" }}
       />
     </div>
   );

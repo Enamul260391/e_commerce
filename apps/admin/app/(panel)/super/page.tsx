@@ -1,15 +1,19 @@
 import { listTenants } from "@repo/api-client";
 import { assertAccess } from "@/lib/session";
 import { TenantsAdmin } from "@/components/tenants-admin";
+import { PageHeader } from "@/components/page-header";
 
 export default async function SuperPage() {
   await assertAccess("/super");
   const tenants = await listTenants();
+  const active = tenants.filter((t) => t.status === "active").length;
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">প্ল্যাটফর্ম: Tenants</h1>
-        <p className="mt-1 text-sm text-muted">সব দোকান (tenant) এখানে দেখা যাবে। স্থগিত করলে ওই দোকান খোলা থাকবে না।</p>
+      <PageHeader title="প্ল্যাটফর্ম: Tenants" description="সব দোকান, তাদের প্ল্যান ও স্ট্যাটাস পরিচালনা করুন। স্থগিত করলে ওই দোকান খোলা থাকবে না।" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-card border border-line p-4"><p className="text-xs text-muted">মোট tenant</p><p className="mt-1 text-2xl font-bold">{tenants.length}</p></div>
+        <div className="rounded-card border border-line p-4"><p className="text-xs text-muted">সক্রিয়</p><p className="mt-1 text-2xl font-bold text-emerald-600">{active}</p></div>
+        <div className="rounded-card border border-line p-4"><p className="text-xs text-muted">স্থগিত</p><p className="mt-1 text-2xl font-bold text-red-600">{tenants.length - active}</p></div>
       </div>
       <TenantsAdmin tenants={tenants} />
     </div>

@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "outline" | "ghost";
+type Variant = "primary" | "outline" | "ghost" | "danger";
 
 export function buttonClass(variant: Variant = "primary", extra?: string) {
   return clsx(
@@ -11,6 +11,7 @@ export function buttonClass(variant: Variant = "primary", extra?: string) {
     variant === "primary" && "bg-brand text-brand-fg hover:opacity-90",
     variant === "outline" && "border border-line hover:bg-line/40",
     variant === "ghost" && "hover:bg-line/40",
+    variant === "danger" && "bg-red-600 text-white hover:opacity-90",
     extra,
   );
 }

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getCategories, getProducts } from "@repo/api-client";
+import { getTranslations } from "next-intl/server";
+import { getBanners, getCategories, getProducts } from "@repo/api-client";
 import { ProductCard } from "@/components/product-card";
+import { HeroCarousel } from "@/components/hero-carousel";
+import { NewsletterForm } from "@/components/newsletter-form";
 
 const testimonials = [
   { name: "রফিকুল ইসলাম", text: "ডেলিভারি দ্রুত ছিল এবং পণ্যের মান ভালো।" },
@@ -10,28 +13,25 @@ const testimonials = [
 ];
 
 export default async function HomePage() {
-  const [categories, popular, newest] = await Promise.all([
+  const [categories, popular, newest, banners, t] = await Promise.all([
     getCategories(),
     getProducts({ sort: "popular" }),
     getProducts({ sort: "newest" }),
+    getBanners("hero"),
+    getTranslations(),
   ]);
 
   return (
     <div className="space-y-14">
-      <section className="rounded-card bg-brand p-8 text-brand-fg md:p-14">
-        <p className="text-sm opacity-80">নতুন কালেকশন</p>
-        <h1 className="mt-2 text-3xl font-bold md:text-5xl">ঈদ ও শীতের বিশেষ অফার</h1>
-        <p className="mt-3 max-w-xl opacity-90">বাছাই করা পণ্যে সর্বোচ্চ ৩০% পর্যন্ত ছাড়। ক্যাশ অন ডেলিভারি সুবিধা সহ।</p>
-        <Link href="/category/men" className="mt-6 inline-block rounded-full bg-surface px-6 py-2.5 text-sm font-semibold text-ink">এখন কিনুন</Link>
-      </section>
+      <HeroCarousel banners={banners} />
 
       <section aria-labelledby="cat-heading">
-        <h2 id="cat-heading" className="mb-4 text-xl font-semibold">ক্যাটেগরি</h2>
+        <h2 id="cat-heading" className="mb-4 text-xl font-semibold">{t("ক্যাটেগরি")}</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {categories.map((c) => (
             <Link key={c.id} href={`/category/${c.slug}`} className="group relative aspect-[4/3] overflow-hidden rounded-card">
-              <Image src={c.image} alt="" fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover transition group-hover:scale-105 motion-reduce:transform-none" />
-              <span className="absolute inset-0 grid place-items-center bg-black/35 font-semibold text-white">{c.name}</span>
+              <Image src={c.image} alt="" fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover transition duration-base group-hover:scale-105 motion-reduce:transform-none" />
+              <span className="absolute inset-0 grid place-items-center bg-black/35 p-2 text-center font-semibold text-white">{c.name}</span>
             </Link>
           ))}
         </div>
@@ -39,8 +39,8 @@ export default async function HomePage() {
 
       <section aria-labelledby="pop-heading">
         <div className="mb-4 flex items-end justify-between">
-          <h2 id="pop-heading" className="text-xl font-semibold">জনপ্রিয় পণ্য</h2>
-          <Link href="/category/electronics" className="text-sm text-brand hover:underline">সব দেখুন</Link>
+          <h2 id="pop-heading" className="text-xl font-semibold">{t("জনপ্রিয় পণ্য")}</h2>
+          <Link href="/category/electronics" className="text-sm text-brand hover:underline">{t("সব")} {t("দেখুন")}</Link>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {popular.slice(0, 4).map((p) => <ProductCard key={p.id} product={p} />)}
@@ -48,22 +48,28 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="new-heading">
-        <h2 id="new-heading" className="mb-4 text-xl font-semibold">নতুন আগমন</h2>
+        <h2 id="new-heading" className="mb-4 text-xl font-semibold">{t("নতুন আগমন")}</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {newest.slice(0, 4).map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>
 
       <section aria-labelledby="review-heading">
-        <h2 id="review-heading" className="mb-4 text-xl font-semibold">গ্রাহকদের মতামত</h2>
+        <h2 id="review-heading" className="mb-4 text-xl font-semibold">{t("গ্রাহকের মতামত")}</h2>
         <div className="grid gap-4 md:grid-cols-3">
-          {testimonials.map((t) => (
-            <figure key={t.name} className="rounded-card border border-line p-5">
-              <blockquote className="text-sm">“{t.text}”</blockquote>
-              <figcaption className="mt-3 text-xs text-muted">— {t.name}</figcaption>
+          {testimonials.map((tst) => (
+            <figure key={tst.name} className="rounded-card border border-line p-5">
+              <blockquote className="text-sm">“{tst.text}”</blockquote>
+              <figcaption className="mt-3 text-xs text-muted">— {tst.name}</figcaption>
             </figure>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="newsletter-heading" className="rounded-card bg-line/30 p-6 md:p-10">
+        <h2 id="newsletter-heading" className="text-xl font-semibold">{t("নিউজলেটার")}</h2>
+        <p className="mt-1 text-sm text-muted">অফার ও নতুন পণ্যের খবর আগে পান।</p>
+        <NewsletterForm />
       </section>
     </div>
   );

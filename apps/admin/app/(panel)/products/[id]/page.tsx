@@ -17,9 +17,11 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         defaults={{
           name: p.name, slug: p.slug, brand: p.brand, categoryId: p.categoryId,
           price: String(p.price.amount), compareAt: p.compareAtPrice ? String(p.compareAtPrice.amount) : "",
-          stock: String(p.stock), sizes: p.sizes?.join(", ") ?? "", description: p.description,
+          stock: String(p.stock), sizes: p.sizes?.join(", ") ?? "", colors: p.colors?.join(", ") ?? "", description: p.description,
           published: p.published, seoTitle: p.seoTitle ?? "", seoDescription: p.seoDescription ?? "",
         }}
+        images={p.images}
+        variants={p.variants}
       />
     </div>
   );

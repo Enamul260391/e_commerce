@@ -7,10 +7,8 @@ import { useCart, cartSubtotal, lineKey } from "@/lib/cart-store";
 import { calcTotals, FREE_SHIPPING_THRESHOLD } from "@repo/api-client";
 import { getCoupon } from "@repo/api-client";
 import { formatBDT } from "@repo/api-client";
-import { Button } from "@repo/ui";
-import { Input } from "@repo/ui";
-import { EmptyState } from "@repo/ui";
-import { Skeleton } from "@repo/ui";
+import { Button, ConfirmDialog, EmptyState, Input, Skeleton, useToast } from "@repo/ui";
+import { useTenantFeature } from "./tenant-provider";
 
 export function CartView() {
   const lines = useCart((s) => s.lines);
@@ -20,7 +18,9 @@ export function CartView() {
   const setCoupon = useCart((s) => s.setCoupon);
   const [mounted, setMounted] = useState(false);
   const [code, setCode] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [toRemove, setToRemove] = useState<{ key: string; name: string } | null>(null);
+  const { toast } = useToast();
+  const couponsEnabled = useTenantFeature("coupons");
 
   useEffect(() => setMounted(true), []);
 
@@ -42,17 +42,17 @@ export function CartView() {
 
   async function applyCode() {
     const c = await getCoupon(code);
-    if (!c) return setMsg("কুপন কোডটি সঠিক নয়");
-    if (subtotal < c.minSubtotal) return setMsg(`এই কুপনে সর্বনিম্ন ${formatBDT(c.minSubtotal)} কেনাকাটা লাগবে`);
+    if (!c) return toast("কুপন কোডটি সঠিক নয়", "error");
+    if (subtotal < c.minSubtotal) return toast(`এই কুপনে সর্বনিম্ন ${formatBDT(c.minSubtotal)} কেনাকাটা লাগবে`, "error");
     setCoupon(c);
-    setMsg(`${c.label} প্রয়োগ হয়েছে`);
+    toast(`${c.label} প্রয়োগ হয়েছে`);
   }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <ul className="divide-y divide-line">
         {lines.map((l) => {
-          const k = lineKey(l.product.id, l.size);
+          const k = lineKey(l.product.id, l.size, l.color);
           return (
             <li key={k} className="flex gap-4 py-4">
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-card bg-line/40">
@@ -61,7 +61,7 @@ export function CartView() {
               <div className="flex min-w-0 flex-1 flex-col justify-between">
                 <div>
                   <p className="font-medium">{l.product.name}</p>
-                  {l.size && <p className="text-xs text-muted">সাইজ: {l.size}</p>}
+                  {(l.size || l.color) && <p className="text-xs text-muted">{[l.size && `সাইজ: ${l.size}`, l.color && `রং: ${l.color}`].filter(Boolean).join(" · ")}</p>}
                   <p className="text-sm">{formatBDT(l.product.price.amount)}</p>
                 </div>
                 <div className="flex items-center justify-between">
@@ -70,7 +70,7 @@ export function CartView() {
                     <span className="w-7 text-center text-sm" aria-live="polite">{l.qty}</span>
                     <button type="button" aria-label="বাড়ান" onClick={() => setQty(k, l.qty + 1)} className="p-1.5"><Plus size={14} /></button>
                   </div>
-                  <button type="button" onClick={() => remove(k)} className="flex items-center gap-1 text-sm text-red-600 hover:underline">
+                  <button type="button" onClick={() => setToRemove({ key: k, name: l.product.name })} className="flex items-center gap-1 text-sm text-red-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                     <Trash2 size={14} /> সরান
                   </button>
                 </div>
@@ -90,14 +90,15 @@ export function CartView() {
           </div>
         </div>
 
-        <div>
-          <label htmlFor="coupon" className="text-sm font-medium">কুপন কোড</label>
-          <div className="mt-1.5 flex gap-2">
-            <Input id="coupon" value={code} onChange={(e) => setCode(e.target.value)} placeholder="যেমন SAVE10" />
-            <Button variant="outline" onClick={applyCode}>প্রয়োগ</Button>
+        {couponsEnabled && (
+          <div>
+            <label htmlFor="coupon" className="text-sm font-medium">কুপন কোড</label>
+            <div className="mt-1.5 flex gap-2">
+              <Input id="coupon" value={code} onChange={(e) => setCode(e.target.value)} placeholder="যেমন SAVE10" />
+              <Button variant="outline" onClick={applyCode}>প্রয়োগ</Button>
+            </div>
           </div>
-          {msg && <p role="status" className="mt-2 text-xs text-muted">{msg}</p>}
-        </div>
+        )}
 
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between"><dt className="text-muted">সাবটোটাল</dt><dd>{formatBDT(totals.subtotal)}</dd></div>
@@ -111,6 +112,15 @@ export function CartView() {
         </Link>
         {coupon && <p className="text-xs text-muted">প্রয়োগকৃত কুপন: {coupon.code}</p>}
       </aside>
+
+      <ConfirmDialog
+        open={toRemove !== null}
+        title="পণ্য সরান?"
+        description={`${toRemove?.name ?? ""} কার্ট থেকে সরানো হবে।`}
+        confirmLabel="সরান"
+        onConfirm={() => { if (toRemove) { remove(toRemove.key); toast("পণ্য সরে গেছে"); } setToRemove(null); }}
+        onClose={() => setToRemove(null)}
+      />
     </div>
   );
 }

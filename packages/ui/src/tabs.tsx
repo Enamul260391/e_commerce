@@ -1,27 +1,34 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import * as TabsPrimitive from "@radix-ui/react-tabs";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "./lib/cn";
 
+// shadcn/ui-style Radix tabs: arrow-key navigation, roving tabindex and aria links.
+export const TabsRoot = TabsPrimitive.Root;
+
+export const TabsList = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) => (
+  <TabsPrimitive.List className={cn("flex gap-1 overflow-x-auto border-b border-line", className)} {...props} />
+);
+
+export const TabsTrigger = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) => (
+  <TabsPrimitive.Trigger
+    className={cn("shrink-0 border-b-2 border-transparent px-4 py-2 text-sm text-muted transition-fast data-[state=active]:border-brand data-[state=active]:font-semibold data-[state=active]:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", className)}
+    {...props}
+  />
+);
+
+export const TabsContent = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) => (
+  <TabsPrimitive.Content className={cn("pt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", className)} {...props} />
+);
+
+// Convenience wrapper used by existing pages.
 export function Tabs({ tabs }: { tabs: { id: string; label: string; content: ReactNode }[] }) {
-  const [active, setActive] = useState(tabs[0]?.id);
   return (
-    <div>
-      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            type="button"
-            aria-selected={active === t.id}
-            onClick={() => setActive(t.id)}
-            className={`-mb-px shrink-0 border-b-2 px-4 py-2 text-sm ${active === t.id ? "border-brand font-semibold" : "border-transparent text-muted hover:text-ink"}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" className="pt-6">
-        {tabs.find((t) => t.id === active)?.content}
-      </div>
-    </div>
+    <TabsRoot defaultValue={tabs[0]?.id}>
+      <TabsList role="tablist">
+        {tabs.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
+      </TabsList>
+      {tabs.map((t) => <TabsContent key={t.id} value={t.id}>{t.content}</TabsContent>)}
+    </TabsRoot>
   );
 }

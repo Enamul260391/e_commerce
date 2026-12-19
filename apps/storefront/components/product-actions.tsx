@@ -5,73 +5,79 @@ import type { Product } from "@repo/types";
 import { useCart } from "@/lib/cart-store";
 import { useWishlist } from "@/lib/wishlist-store";
 import { formatBDT } from "@repo/api-client";
-import { Button } from "@repo/ui";
+import { Button, useToast } from "@repo/ui";
 
 export function ProductActions({ product }: { product: Product }) {
   const add = useCart((s) => s.add);
+  const { toast } = useToast();
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
+  const [color, setColor] = useState<string | undefined>(product.colors?.[0]);
   const [qty, setQty] = useState(1);
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  // localStorage is unknown on the server: render "not wished" until mounted to avoid hydration mismatch.
-  const wished = mounted && useWishlist.getState().ids.includes(product.id);
-  useWishlist((s) => s.ids); // subscribe so the UI updates on toggle
+  const wishIds = useWishlist((s) => s.ids);
   const toggleWish = useWishlist((s) => s.toggle);
-  const [added, setAdded] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const wished = mounted && wishIds.includes(product.id);
   const canBuy = product.inStock && (!product.sizes || Boolean(size));
 
-  useEffect(() => {
-    if (!added) return;
-    const t = setTimeout(() => setAdded(false), 1500);
-    return () => clearTimeout(t);
-  }, [added]);
-
-  const label = !product.inStock ? "স্টক শেষ" : !canBuy ? "সাইজ বাছাই করুন" : added ? "কার্টে যোগ হয়েছে ✓" : "কার্টে যোগ করুন";
-
   function handleAdd() {
-    add(product, qty, size);
-    setAdded(true);
+    add(product, qty, size, color);
+    toast("কার্টে যোগ হয়েছে");
   }
 
-  return (
-    <div className="space-y-5">
+  function handleWish() {
+    toggleWish(product.id);
+    toast(wished ? "উইশলিস্ট থেকে বাদ দেওয়া হয়েছে" : "উইশলিস্টে যোগ করা হয়েছে");
+  }
+
+  const selector = (
+    <>
       {product.sizes && (
         <fieldset>
           <legend className="mb-2 text-sm font-medium">সাইজ</legend>
           <div className="flex flex-wrap gap-2">
             {product.sizes.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={size === s}
-                onClick={() => setSize(s)}
-                className={`min-w-12 rounded-lg border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${size === s ? "border-brand bg-brand text-brand-fg" : "border-line hover:border-ink"}`}
-              >
+              <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)}
+                className={`min-w-12 rounded-lg border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${size === s ? "border-brand bg-brand text-brand-fg" : "border-line hover:border-ink"}`}>
                 {s}
               </button>
             ))}
           </div>
         </fieldset>
       )}
+      {product.colors && (
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">রং</legend>
+          <div className="flex flex-wrap gap-2">
+            {product.colors.map((c) => (
+              <button key={c} type="button" aria-pressed={color === c} onClick={() => setColor(c)}
+                className={`rounded-full border px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${color === c ? "border-brand bg-brand text-brand-fg" : "border-line hover:border-ink"}`}>
+                {c}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+    </>
+  );
+
+  return (
+    <div className="space-y-5">
+      {selector}
 
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium">পরিমাণ</span>
         <div className="flex items-center rounded-full border border-line">
-          <button type="button" aria-label="কমান" onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2"><Minus size={16} /></button>
+          <button type="button" aria-label="কমান" onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><Minus size={16} /></button>
           <span className="w-8 text-center text-sm" aria-live="polite">{qty}</span>
-          <button type="button" aria-label="বাড়ান" onClick={() => setQty((q) => Math.min(99, q + 1))} className="p-2"><Plus size={16} /></button>
+          <button type="button" aria-label="বাড়ান" onClick={() => setQty((q) => Math.min(99, q + 1))} className="p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><Plus size={16} /></button>
         </div>
       </div>
 
       <div className="flex gap-3">
-        <Button className="flex-1 py-3" disabled={!canBuy} onClick={handleAdd}>{label}</Button>
-        <button
-          type="button"
-          aria-pressed={wished}
-          aria-label="উইশলিস্টে যোগ করুন"
-          onClick={() => toggleWish(product.id)}
-          className="rounded-full border border-line p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
+        <Button className="flex-1 py-3" disabled={!canBuy} onClick={handleAdd}>{product.inStock ? "কার্টে যোগ করুন" : "স্টক শেষ"}</Button>
+        <button type="button" aria-pressed={wished} aria-label="উইশলিস্টে যোগ করুন" onClick={handleWish}
+          className="rounded-full border border-line p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           <Heart size={20} className={wished ? "fill-red-500 text-red-500" : ""} />
         </button>
       </div>

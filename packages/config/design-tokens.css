@@ -1,0 +1,58 @@
+/* Single source of design tokens. Tenants override only --color-brand,
+   --color-brand-fg and --font-body on :root; everything else stays shared. */
+:root {
+  /* colors (space-separated RGB so Tailwind can apply <alpha-value>) */
+  --color-brand: 15 118 110;
+  --color-brand-fg: 255 255 255;
+  --color-surface: 255 255 255;
+  --color-ink: 17 24 39;
+  --color-muted: 107 114 128;
+  --color-line: 229 231 235;
+  --color-success: 5 150 105;
+  --color-warning: 217 119 6;
+  --color-danger: 220 38 38;
+
+  /* spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-card: 0.875rem;
+  --radius-full: 9999px;
+
+  /* shadow */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.12);
+
+  /* typography */
+  --font-body: var(--font-bengali, "Noto Sans Bengali"), system-ui, sans-serif;
+  --font-latin: Inter, system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+
+  /* motion */
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

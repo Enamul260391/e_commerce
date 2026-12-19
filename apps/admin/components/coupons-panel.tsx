@@ -1,11 +1,12 @@
 "use client";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { addCoupon, flipCoupon } from "@/app/actions";
+import { addCoupon, flipCoupon, removeCoupon } from "@/app/actions";
 import type { Coupon } from "@repo/types";
-import { Button, Input, useToast } from "@repo/ui";
+import { formatBDT } from "@repo/api-client";
+import { Button, ConfirmDialog, EmptyState, Input, Select, useToast } from "@repo/ui";
 import { Field } from "@/components/field";
 
 const schema = z.object({
@@ -20,6 +21,7 @@ type Values = z.infer<typeof schema>;
 export function CouponsPanel({ coupons }: { coupons: Coupon[] }) {
   const { toast } = useToast();
   const [pending, start] = useTransition();
+  const [toDelete, setToDelete] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { code: "", type: "percent", value: "", minSubtotal: "0", label: "" },
@@ -42,47 +44,85 @@ export function CouponsPanel({ coupons }: { coupons: Coupon[] }) {
       try { await flipCoupon(code); } catch (e) { toast(e instanceof Error ? e.message : "ব্যর্থ", "error"); }
     });
 
+  const confirmDelete = () => {
+    const code = toDelete;
+    if (!code) return;
+    start(async () => {
+      try {
+        await removeCoupon(code);
+        toast("কুপন মুছে ফেলা হয়েছে");
+        setToDelete(null);
+      } catch (e) {
+        toast(e instanceof Error ? e.message : "ব্যর্থ", "error");
+      }
+    });
+  };
+
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-      <div className="overflow-x-auto rounded-card border border-line">
-        <table className="w-full min-w-[520px] text-left text-sm">
-          <thead className="bg-line/30 text-xs text-muted">
-            <tr><th className="p-3">কোড</th><th className="p-3">ধরন</th><th className="p-3">মান</th><th className="p-3">ন্যূনতম</th><th className="p-3">অবস্থা</th></tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {coupons.map((c) => (
-              <tr key={c.code}>
-                <td className="p-3 font-mono font-medium">{c.code}</td>
-                <td className="p-3">{c.type === "percent" ? "শতাংশ" : c.type === "flat" ? "নির্দিষ্ট টাকা" : "ফ্রি শিপিং"}</td>
-                <td className="p-3">{c.type === "percent" ? `${c.value}%` : c.type === "flat" ? `৳${c.value}` : "—"}</td>
-                <td className="p-3">৳{c.minSubtotal}</td>
-                <td className="p-3">
-                  <button type="button" role="switch" aria-checked={c.active} disabled={pending} onClick={() => toggle(c.code)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${c.active ? "bg-emerald-600 text-white" : "bg-line text-muted"}`}>
-                    {c.active ? "সক্রিয়" : "বন্ধ"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="space-y-4">
+        {coupons.length === 0 ? (
+          <EmptyState title="কোনো কুপন নেই" description="নতুন কুপন তৈরি করতে ডানদিকের ফর্ম ব্যবহার করুন।" />
+        ) : (
+          <div className="overflow-x-auto rounded-card border border-line">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="bg-line/30 text-xs text-muted">
+                <tr>
+                  <th scope="col" className="p-3">কোড</th><th scope="col" className="p-3">ধরন</th><th scope="col" className="p-3">মান</th>
+                  <th scope="col" className="p-3">ন্যূনতম</th><th scope="col" className="p-3 text-right">ব্যবহার</th>
+                  <th scope="col" className="p-3">অবস্থা</th><th scope="col" className="p-3 text-right"><span className="sr-only">কাজ</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {coupons.map((c) => (
+                  <tr key={c.code}>
+                    <td className="p-3 font-mono font-medium">{c.code}</td>
+                    <td className="p-3">{c.type === "percent" ? "শতাংশ" : c.type === "flat" ? "নির্দিষ্ট টাকা" : "ফ্রি শিপিং"}</td>
+                    <td className="p-3">{c.type === "percent" ? `${c.value}%` : c.type === "flat" ? formatBDT(c.value) : "—"}</td>
+                    <td className="p-3">{formatBDT(c.minSubtotal)}</td>
+                    <td className="p-3 text-right">{c.usageCount ?? 0}</td>
+                    <td className="p-3">
+                      <button type="button" role="switch" aria-checked={c.active} aria-label={`${c.code} ${c.active ? "বন্ধ করুন" : "চালু করুন"}`} disabled={pending} onClick={() => toggle(c.code)}
+                        className={`rounded-full px-3 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${c.active ? "bg-emerald-600 text-white" : "bg-line text-muted"}`}>
+                        {c.active ? "সক্রিয়" : "বন্ধ"}
+                      </button>
+                    </td>
+                    <td className="p-3 text-right">
+                      <button type="button" disabled={pending} onClick={() => setToDelete(c.code)} className="text-sm text-red-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">মুছুন</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <form onSubmit={onSubmit} noValidate className="h-fit space-y-4 rounded-card border border-line p-5">
         <h2 className="font-semibold">নতুন কুপন</h2>
         <Field label="কোড" error={errors.code?.message}><Input {...register("code")} className="uppercase" /></Field>
         <Field label="ধরন" error={errors.type?.message}>
-          <select className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm" {...register("type")}>
+          <Select {...register("type")}>
             <option value="percent">শতাংশ ছাড়</option>
             <option value="flat">নির্দিষ্ট টাকা ছাড়</option>
             <option value="free_shipping">ফ্রি শিপিং</option>
-          </select>
+          </Select>
         </Field>
         <Field label="মান" hint="শতাংশ বা টাকার পরিমাণ" error={errors.value?.message}><Input inputMode="numeric" {...register("value")} /></Field>
         <Field label="ন্যূনতম কেনাকাটা (৳)" error={errors.minSubtotal?.message}><Input inputMode="numeric" {...register("minSubtotal")} /></Field>
         <Field label="গ্রাহকের কাছে লেবেল" error={errors.label?.message}><Input {...register("label")} /></Field>
         <Button type="submit" className="w-full" disabled={pending}>কুপন যোগ করুন</Button>
       </form>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="কুপন মুছে ফেলবেন?"
+        description={`${toDelete ?? ""} কুপনটি মুছে ফেললে ফিরে পাবেন না।`}
+        confirmLabel="মুছে ফেলুন"
+        pending={pending}
+        onConfirm={confirmDelete}
+        onClose={() => setToDelete(null)}
+      />
     </div>
   );
 }

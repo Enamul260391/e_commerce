@@ -1,45 +1,54 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@repo/ui";
-import { Input } from "@repo/ui";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button, Field, Input, useToast } from "@repo/ui";
 
 type Mode = "login" | "register" | "forgot";
 const TITLES: Record<Mode, string> = { login: "লগইন", register: "নতুন অ্যাকাউন্ট", forgot: "পাসওয়ার্ড রিসেট" };
 
+const schema = z.object({
+  name: z.string().optional(),
+  email: z.string().email("সঠিক ইমেইল দিন"),
+  password: z.string().optional(),
+}).superRefine((v, ctx) => {
+  if (v.password !== undefined && v.password.length < 6) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["password"], message: "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে" });
+  }
+});
+type Values = z.infer<typeof schema>;
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
   const [sent, setSent] = useState(false);
+  const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const email = String(f.get("email") ?? "");
-    const password = String(f.get("password") ?? "");
-    if (!email.includes("@")) return setError("সঠিক ইমেইল দিন");
-    if (mode !== "forgot" && password.length < 6) return setError("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে");
-    setError(null);
-    if (mode === "forgot") return setSent(true);
-    router.push("/account"); // mock: no real auth yet
-  }
+  const onSubmit = handleSubmit(() => {
+    if (mode === "forgot") { setSent(true); toast("রিসেট লিংক পাঠানো হয়েছে"); return; }
+    toast(mode === "login" ? "স্বাগতম!" : "অ্যাকাউন্ট তৈরি হয়েছে");
+    router.push("/account"); // mock auth: backend will verify credentials later
+  });
 
   return (
     <div className="mx-auto max-w-sm space-y-6 py-8">
       <h1 className="text-2xl font-bold">{TITLES[mode]}</h1>
       {sent ? (
-        <p role="status" className="text-sm text-emerald-600">আপনার ইমেইলে রিসেট লিংক পাঠানো হয়েছে।</p>
+        <p role="status" className="text-sm text-success">আপনার ইমেইলে রিসেট লিংক পাঠানো হয়েছে।</p>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           {mode === "register" && (
-            <label className="block space-y-1.5"><span className="text-sm font-medium">পুরো নাম</span><Input name="name" autoComplete="name" /></label>
+            <Field label="পুরো নাম" error={errors.name?.message}><Input {...register("name")} autoComplete="name" /></Field>
           )}
-          <label className="block space-y-1.5"><span className="text-sm font-medium">ইমেইল</span><Input name="email" type="email" autoComplete="email" /></label>
+          <Field label="ইমেইল" error={errors.email?.message}><Input type="email" {...register("email")} autoComplete="email" /></Field>
           {mode !== "forgot" && (
-            <label className="block space-y-1.5"><span className="text-sm font-medium">পাসওয়ার্ড</span><Input name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+            <Field label="পাসওয়ার্ড" error={errors.password?.message}>
+              <Input type="password" {...register("password")} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+            </Field>
           )}
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           <Button type="submit" className="w-full">{mode === "login" ? "লগইন" : mode === "register" ? "অ্যাকাউন্ট খুলুন" : "রিসেট লিংক পাঠান"}</Button>
         </form>
       )}

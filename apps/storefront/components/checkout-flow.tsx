@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart, cartSubtotal } from "@/lib/cart-store";
+import { placeDemoOrder } from "@/app/checkout/actions";
 import { calcTotals, EXPRESS_FEE, SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from "@repo/api-client";
 import { formatBDT } from "@repo/api-client";
 import type { Address, PaymentMethod } from "@repo/types";
@@ -76,8 +77,14 @@ export function CheckoutFlow() {
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   }
 
-  function placeOrder() {
-    const id = `ORD-${Date.now().toString().slice(-6)}`;
+  async function placeOrder() {
+    const id = await placeDemoOrder({
+      lines: lines.map((l) => ({ productId: l.product.id, qty: l.qty, unitPrice: l.product.price.amount })),
+      shipping: totals.shipping,
+      discount: totals.discount,
+      paymentMethod: payment,
+      address,
+    });
     clear();
     router.push(`/checkout/success?order=${id}`);
   }

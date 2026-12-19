@@ -1,87 +1,172 @@
 "use client";
-import { useState, type FormEvent } from "react";
-import { Button, Input, useToast } from "@repo/ui";
+import { useTransition } from "react";
+import { Trash2 } from "lucide-react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { updateDomain, updatePayments, updateShipping, updateStoreInfo, updateTheme } from "@/app/actions";
+import type { PaymentMethod, StoreSettings } from "@repo/types";
+import { Button, Input, Select, useToast } from "@repo/ui";
 import { Field } from "@/components/field";
 
-function save(toast: (m: string) => void) {
-  return (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    toast("সেটিংস সংরক্ষণ করা হয়েছে (ডেমো)");
-  };
+function useActionFeedback() {
+  const { toast } = useToast();
+  const [pending, start] = useTransition();
+  const run = (fn: () => Promise<void>, message: string) =>
+    start(async () => {
+      try { await fn(); toast(message); } catch (e) { toast(e instanceof Error ? e.message : "ব্যর্থ", "error"); }
+    });
+  return { pending, run };
 }
 
-export function StoreInfoForm() {
-  const { toast } = useToast();
-  const [name, setName] = useState("Desh Store");
-  const [phone, setPhone] = useState("09XXXXXXXXX");
-  const [email, setEmail] = useState("support@example.com");
+const storeSchema = z.object({
+  name: z.string().min(2, "দোকানের নাম লিখুন"),
+  phone: z.string().min(7, "সঠিক ফোন নম্বর দিন"),
+  email: z.string().email("সঠিক ইমেইল দিন"),
+  address: z.string().min(3, "ঠিকানা লিখুন"),
+  locale: z.enum(["bn", "en"]),
+});
+
+export function StoreInfoForm({ value }: { value: StoreSettings["store"] }) {
+  const { pending, run } = useActionFeedback();
+  const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof storeSchema>>({
+    resolver: zodResolver(storeSchema), defaultValues: value,
+  });
   return (
-    <form onSubmit={save(toast)} className="max-w-xl space-y-4">
-      <Field label="দোকানের নাম"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
-      <Field label="হটলাইন"><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
-      <Field label="সাপোর্ট ইমেইল"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-      <Button type="submit">সংরক্ষণ</Button>
+    <form onSubmit={handleSubmit((v) => run(() => updateStoreInfo(v), "দোকানের তথ্য সংরক্ষিত"))} noValidate className="max-w-xl space-y-4">
+      <Field label="দোকানের নাম" error={errors.name?.message}><Input {...register("name")} /></Field>
+      <Field label="হটলাইন" error={errors.phone?.message}><Input {...register("phone")} /></Field>
+      <Field label="সাপোর্ট ইমেইল" error={errors.email?.message}><Input type="email" {...register("email")} /></Field>
+      <Field label="ঠিকানা" error={errors.address?.message}><Input {...register("address")} /></Field>
+      <Field label="ডিফল্ট ভাষা"><Select {...register("locale")}><option value="bn">বাংলা</option><option value="en">English</option></Select></Field>
+      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
     </form>
   );
 }
 
-export function ThemeForm() {
-  const { toast } = useToast();
-  const [color, setColor] = useState("#0f766e");
+const domainSchema = z.object({
+  primary: z.string().min(3, "প্রাইমারি ডোমেইন লিখুন"),
+  custom: z.union([z.literal(""), z.string().regex(/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/, "সঠিক ডোমেইন দিন")]),
+});
+
+export function DomainForm({ value }: { value: StoreSettings["domain"] }) {
+  const { pending, run } = useActionFeedback();
+  const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof domainSchema>>({
+    resolver: zodResolver(domainSchema), defaultValues: value,
+  });
   return (
-    <form onSubmit={save(toast)} className="max-w-xl space-y-4">
-      <Field label="ব্র্যান্ড রং" hint="স্টোরফ্রন্টের প্রধান রং। রংটি টোকেন হিসেবে সংরক্ষিত হবে।">
-        <div className="flex items-center gap-3">
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-10 w-16 cursor-pointer rounded border border-line" aria-label="ব্র্যান্ড রং বাছাই" />
+    <form onSubmit={handleSubmit((v) => run(() => updateDomain(v), "ডোমেইন সংরক্ষিত"))} noValidate className="max-w-xl space-y-4">
+      <Field label="প্ল্যাটফর্ম সাবডোমেইন" error={errors.primary?.message}><Input {...register("primary")} /></Field>
+      <Field label="কাস্টম ডোমেইন" hint="DNS CNAME সেট করার পর এখানে লিখুন। খালি রাখলে সাবডোমেইন ব্যবহার হবে।" error={errors.custom?.message}><Input {...register("custom")} placeholder="shop.example.com" /></Field>
+      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
+    </form>
+  );
+}
+
+// Theme tokens are stored as "R G B" strings; the color input works in hex.
+const toHex = (rgb: string) => `#${rgb.split(" ").map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+const toRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+
+const themeSchema = z.object({
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "সঠিক রং বাছুন"),
+  brandFg: z.string().regex(/^\d{1,3}( \d{1,3}){2}$/, "R G B ফরম্যাটে দিন"),
+  font: z.enum(["noto-bengali", "inter"]),
+});
+
+export function ThemeForm({ value }: { value: StoreSettings["theme"] }) {
+  const { pending, run } = useActionFeedback();
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<z.infer<typeof themeSchema>>({
+    resolver: zodResolver(themeSchema),
+    defaultValues: { color: toHex(value.brand), brandFg: value.brandFg, font: value.font },
+  });
+  const color = watch("color");
+  return (
+    <form
+      onSubmit={handleSubmit((v) => run(() => updateTheme({ brand: toRgb(v.color), brandFg: v.brandFg, font: v.font }), "থিম সংরক্ষিত"))}
+      noValidate
+      className="max-w-xl space-y-4"
+    >
+      <Field label="ব্র্যান্ড রং" hint="স্টোরফ্রন্টের ডিজাইন টোকেন হিসেবে সংরক্ষিত হবে।" error={errors.color?.message}>
+        <div className="flex flex-wrap items-center gap-3">
+          <input type="color" {...register("color")} aria-label="ব্র্যান্ড রং বাছাই" className="h-10 w-16 cursor-pointer rounded border border-line" />
           <span className="font-mono text-sm">{color}</span>
-          <span className="ml-auto h-8 w-24 rounded-full" style={{ backgroundColor: color }} aria-hidden />
+          <span className="h-8 w-24 rounded-full" style={{ backgroundColor: color }} aria-hidden />
         </div>
       </Field>
-      <Button type="submit">থিম সংরক্ষণ</Button>
+      <Field label="ব্র্যান্ড টেক্সট রং (R G B)" error={errors.brandFg?.message}><Input {...register("brandFg")} /></Field>
+      <Field label="ফন্ট"><Select {...register("font")}><option value="noto-bengali">Noto Sans Bengali</option><option value="inter">Inter</option></Select></Field>
+      <Button type="submit" disabled={pending}>থিম সংরক্ষণ</Button>
     </form>
   );
 }
 
-const ZONES = [
-  { area: "ঢাকা সিটি", fee: 60 },
-  { area: "ঢাকার বাইরে", fee: 120 },
-  { area: "চট্টগ্রাম", fee: 120 },
-];
+const shippingSchema = z.object({
+  freeShippingThreshold: z.string().regex(/^\d+$/, "পূর্ণ সংখ্যা দিন"),
+  zones: z.array(z.object({
+    id: z.string(), name: z.string().min(1, "জোনের নাম লিখুন"),
+    fee: z.string().regex(/^\d+$/, "পূর্ণ সংখ্যা দিন"), codAvailable: z.boolean(),
+  })),
+});
 
-export function ShippingForm() {
-  const { toast } = useToast();
-  const [fees, setFees] = useState(ZONES.map((z) => z.fee));
+export function ShippingForm({ value }: { value: StoreSettings["shipping"] }) {
+  const { pending, run } = useActionFeedback();
+  const { control, register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof shippingSchema>>({
+    resolver: zodResolver(shippingSchema),
+    defaultValues: {
+      freeShippingThreshold: String(value.freeShippingThreshold),
+      zones: value.zones.map((z) => ({ ...z, fee: String(z.fee) })),
+    },
+  });
+  const { fields, append, remove } = useFieldArray({ control, name: "zones" });
   return (
-    <form onSubmit={save(toast)} className="max-w-xl space-y-4">
-      {ZONES.map((z, i) => (
-        <Field key={z.area} label={`${z.area} ডেলিভারি ফি (৳)`}>
-          <Input inputMode="numeric" value={fees[i]} onChange={(e) => setFees((f) => f.map((x, j) => (j === i ? Number(e.target.value) || 0 : x)))} />
-        </Field>
-      ))}
-      <Button type="submit">সংরক্ষণ</Button>
+    <form
+      onSubmit={handleSubmit((v) => run(() => updateShipping({
+        freeShippingThreshold: Number(v.freeShippingThreshold),
+        zones: v.zones.map((z) => ({ ...z, fee: Number(z.fee) })),
+      }), "ডেলিভারি সেটিংস সংরক্ষিত"))}
+      noValidate
+      className="max-w-xl space-y-4"
+    >
+      <Field label="ফ্রি শিপিং থ্রেশহোল্ড (৳)" error={errors.freeShippingThreshold?.message}><Input inputMode="numeric" {...register("freeShippingThreshold")} /></Field>
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-medium">ডেলিভারি জোন</h3>
+          <Button type="button" variant="outline" onClick={() => append({ id: `z_${Date.now()}`, name: "", fee: "0", codAvailable: true })}>জোন যোগ করুন</Button>
+        </div>
+        {fields.map((field, i) => (
+          <div key={field.id} className="grid grid-cols-1 gap-3 rounded-card border border-line p-4 sm:grid-cols-4">
+            <Field label="জোন" error={errors.zones?.[i]?.name?.message}><Input {...register(`zones.${i}.name`)} /></Field>
+            <Field label="ফি (৳)" error={errors.zones?.[i]?.fee?.message}><Input inputMode="numeric" {...register(`zones.${i}.fee`)} /></Field>
+            <label className="flex items-center gap-2 self-end pb-2.5 text-sm"><input type="checkbox" {...register(`zones.${i}.codAvailable`)} className="h-5 w-5 accent-brand" /> COD</label>
+            <Button type="button" variant="ghost" aria-label="জোন মুছুন" onClick={() => remove(i)} className="self-end"><Trash2 size={16} /></Button>
+          </div>
+        ))}
+      </div>
+      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
     </form>
   );
 }
 
-const METHODS = [
-  { key: "cod", label: "ক্যাশ অন ডেলিভারি", on: true },
-  { key: "bkash", label: "bKash", on: false },
-  { key: "nagad", label: "Nagad", on: false },
-  { key: "card", label: "কার্ড (SSLCommerz)", on: false },
+const METHODS: { key: PaymentMethod; label: string }[] = [
+  { key: "cod", label: "ক্যাশ অন ডেলিভারি" },
+  { key: "bkash", label: "bKash" },
+  { key: "nagad", label: "Nagad" },
+  { key: "card", label: "কার্ড (SSLCommerz)" },
 ];
+const paymentSchema = z.object({ cod: z.boolean(), bkash: z.boolean(), nagad: z.boolean(), card: z.boolean() });
 
-export function PaymentForm() {
-  const { toast } = useToast();
-  const [enabled, setEnabled] = useState<Record<string, boolean>>(Object.fromEntries(METHODS.map((m) => [m.key, m.on])));
+export function PaymentForm({ value }: { value: StoreSettings["payments"] }) {
+  const { pending, run } = useActionFeedback();
+  const { register, handleSubmit } = useForm<z.infer<typeof paymentSchema>>({ resolver: zodResolver(paymentSchema), defaultValues: value });
   return (
-    <form onSubmit={save(toast)} className="max-w-xl space-y-3">
+    <form onSubmit={handleSubmit((v) => run(() => updatePayments(v), "পেমেন্ট সেটিংস সংরক্ষিত"))} className="max-w-xl space-y-3">
       {METHODS.map((m) => (
         <label key={m.key} className="flex items-center justify-between rounded-card border border-line p-4">
           <span className="font-medium">{m.label}</span>
-          <input type="checkbox" className="h-5 w-5 accent-brand" checked={enabled[m.key]} onChange={(e) => setEnabled((s) => ({ ...s, [m.key]: e.target.checked }))} />
+          <input type="checkbox" {...register(m.key)} className="h-5 w-5 accent-brand" aria-label={`${m.label} সক্রিয়`} />
         </label>
       ))}
-      <Button type="submit">সংরক্ষণ</Button>
+      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
     </form>
   );
 }

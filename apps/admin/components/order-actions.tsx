@@ -1,15 +1,16 @@
 "use client";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { updateOrderStatus } from "@/app/actions";
 import type { OrderStatus } from "@repo/types";
 import { statusLabel } from "@repo/api-client";
-import { Button, useToast } from "@repo/ui";
+import { Button, ConfirmDialog, useToast } from "@repo/ui";
 
 const FLOW: OrderStatus[] = ["pending", "confirmed", "packed", "shipped", "delivered"];
 
 export function OrderStatusControl({ id, status }: { id: string; status: OrderStatus }) {
   const { toast } = useToast();
   const [pending, start] = useTransition();
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const current = FLOW.indexOf(status);
 
   const go = (next: OrderStatus) =>
@@ -29,7 +30,9 @@ export function OrderStatusControl({ id, status }: { id: string; status: OrderSt
   return (
     <div className="flex flex-wrap gap-2">
       {nextStep && <Button disabled={pending} onClick={() => go(nextStep)}>{statusLabel[nextStep]} করুন</Button>}
-      <Button variant="outline" disabled={pending} onClick={() => go("cancelled")} className="text-red-600">বাতিল করুন</Button>
+      <Button variant="outline" disabled={pending} onClick={() => setConfirmCancel(true)} className="text-danger">বাতিল করুন</Button>
+      <ConfirmDialog open={confirmCancel} title="অর্ডার বাতিল করবেন?" description={`${id} অর্ডারটি বাতিল করা হবে।`} confirmLabel="বাতিল করুন" pending={pending}
+        onConfirm={() => { go("cancelled"); setConfirmCancel(false); }} onClose={() => setConfirmCancel(false)} />
     </div>
   );
 }

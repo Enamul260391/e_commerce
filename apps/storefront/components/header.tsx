@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Search, User } from "lucide-react";
-import { getCategories } from "@repo/api-client";
+import { getTranslations } from "next-intl/server";
+import { getCategories, listTenants } from "@repo/api-client";
+import { LocaleSwitcher } from "@repo/ui";
 import { currentTenant } from "@/lib/tenant-context";
+import { setLocale } from "@/app/actions";
 import { CartBadge } from "./cart-badge";
 
 export async function Header() {
-  const [tenant, categories] = await Promise.all([currentTenant(), getCategories()]);
+  const [tenant, categories, tenants, t] = await Promise.all([currentTenant(), getCategories(), listTenants(), getTranslations()]);
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
@@ -19,8 +22,17 @@ export async function Header() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <Link href="/search" aria-label="সার্চ" className="rounded-full p-2 hover:bg-line/50"><Search size={20} /></Link>
-          <Link href="/account" aria-label="অ্যাকাউন্ট" className="rounded-full p-2 hover:bg-line/50"><User size={20} /></Link>
+          <div role="group" aria-label={t("টেন্যান্ট বদলান")} className="hidden items-center gap-1 rounded-full border border-line p-0.5 sm:flex">
+            {tenants.map((t) => (
+              <Link key={t.id} href={`/?tenant=${t.slug}`} aria-current={t.id === tenant.id ? "true" : undefined} title={t.name}
+                className={`rounded-full px-2 py-1 text-xs font-semibold ${t.id === tenant.id ? "bg-brand text-brand-fg" : "text-muted hover:text-ink"}`}>
+                {t.logoText}
+              </Link>
+            ))}
+          </div>
+          <LocaleSwitcher onChange={setLocale} />
+          <Link href="/search" aria-label={t("অনুসন্ধান")} className="rounded-full p-2 hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><Search size={20} /></Link>
+          <Link href="/account" aria-label={t("অ্যাকাউন্ট")} className="rounded-full p-2 hover:bg-line/50"><User size={20} /></Link>
           <CartBadge />
         </div>
       </div>

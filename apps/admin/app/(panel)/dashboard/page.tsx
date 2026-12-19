@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { getDashboardStats, getLowStock, getSalesByDay, getTopProducts, listOrders } from "@repo/api-client";
-import { formatBDT, statusLabel } from "@repo/api-client";
+import { formatBDT, formatDate, statusLabel } from "@repo/api-client";
 import { assertAccess } from "@/lib/session";
 import { KpiCard } from "@/components/kpi-card";
 import { SalesChart } from "@/components/sales-chart";
-import { Badge } from "@repo/ui";
+import { Badge, EmptyState } from "@repo/ui";
 
 export default async function DashboardPage() {
   await assertAccess("/dashboard");
@@ -32,14 +32,16 @@ export default async function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="rounded-card border border-line p-5">
           <h2 className="mb-3 font-semibold">সর্বাধিক বিক্রিত</h2>
-          <ol className="space-y-2 text-sm">
-            {top.map((r, i) => (
-              <li key={r.product.id} className="flex justify-between gap-3">
-                <span className="truncate">{i + 1}. {r.product.name}</span>
-                <span className="shrink-0 text-muted">{r.sold} টি</span>
-              </li>
-            ))}
-          </ol>
+          {top.length === 0 ? <EmptyState title="এখনো বিক্রয় নেই" /> : (
+            <ol className="space-y-2 text-sm">
+              {top.map((r, i) => (
+                <li key={r.product.id} className="flex justify-between gap-3">
+                  <span className="truncate">{i + 1}. {r.product.name}</span>
+                  <span className="shrink-0 text-muted">{r.sold} টি</span>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
 
         <section className="rounded-card border border-line p-5">
@@ -58,14 +60,16 @@ export default async function DashboardPage() {
 
         <section className="rounded-card border border-line p-5">
           <h2 className="mb-3 font-semibold">সাম্প্রতিক অর্ডার</h2>
-          <ul className="space-y-2 text-sm">
-            {recent.slice(0, 6).map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-3">
-                <Link href={`/orders/${o.id}`} className="hover:underline">{o.id}</Link>
-                <Badge>{statusLabel[o.status]}</Badge>
-              </li>
-            ))}
-          </ul>
+          {recent.length === 0 ? <EmptyState title="কোনো অর্ডার নেই" /> : (
+            <ul className="space-y-2 text-sm">
+              {recent.slice(0, 6).map((o) => (
+                <li key={o.id} className="flex items-center justify-between gap-3">
+                  <span><Link href={`/orders/${o.id}`} className="hover:underline">{o.id}</Link><span className="block text-xs text-muted">{formatDate(o.createdAt)}</span></span>
+                  <Badge>{statusLabel[o.status]}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </div>

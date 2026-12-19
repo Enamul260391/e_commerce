@@ -3,14 +3,14 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Coupon, Product } from "@repo/types";
 
-export type CartLine = { product: Product; qty: number; size?: string };
+export type CartLine = { product: Product; qty: number; size?: string; color?: string };
 
-export const lineKey = (productId: string, size?: string) => `${productId}:${size ?? ""}`;
+export const lineKey = (productId: string, size?: string, color?: string) => `${productId}:${size ?? ""}:${color ?? ""}`;
 
 type CartState = {
   lines: CartLine[];
   coupon: Coupon | null;
-  add: (product: Product, qty: number, size?: string) => void;
+  add: (product: Product, qty: number, size?: string, color?: string) => void;
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
   setCoupon: (c: Coupon | null) => void;
@@ -22,25 +22,25 @@ export const useCart = create<CartState>()(
     (set) => ({
       lines: [],
       coupon: null,
-      add: (product, qty, size) =>
+      add: (product, qty, size, color) =>
         set((s) => {
-          const k = lineKey(product.id, size);
-          const exists = s.lines.some((l) => lineKey(l.product.id, l.size) === k);
+          const k = lineKey(product.id, size, color);
+          const exists = s.lines.some((l) => lineKey(l.product.id, l.size, l.color) === k);
           return {
             lines: exists
-              ? s.lines.map((l) => (lineKey(l.product.id, l.size) === k ? { ...l, qty: Math.min(99, l.qty + qty) } : l))
-              : [...s.lines, { product, qty, size }],
+              ? s.lines.map((l) => (lineKey(l.product.id, l.size, l.color) === k ? { ...l, qty: Math.min(99, l.qty + qty) } : l))
+              : [...s.lines, { product, qty, size, color }],
           };
         }),
       setQty: (k, qty) =>
         set((s) => ({
-          lines: s.lines.map((l) => (lineKey(l.product.id, l.size) === k ? { ...l, qty: Math.max(1, Math.min(99, qty)) } : l)),
+          lines: s.lines.map((l) => (lineKey(l.product.id, l.size, l.color) === k ? { ...l, qty: Math.max(1, Math.min(99, qty)) } : l)),
         })),
-      remove: (k) => set((s) => ({ lines: s.lines.filter((l) => lineKey(l.product.id, l.size) !== k) })),
+      remove: (k) => set((s) => ({ lines: s.lines.filter((l) => lineKey(l.product.id, l.size, l.color) !== k) })),
       setCoupon: (coupon) => set({ coupon }),
       clear: () => set({ lines: [], coupon: null }),
     }),
-    { name: "cart-v1", storage: createJSONStorage(() => localStorage) },
+    { name: "cart-v2", storage: createJSONStorage(() => localStorage) },
   ),
 );
 

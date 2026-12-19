@@ -1,4 +1,4 @@
-import type { Category, Coupon, Customer, Order, OrderStatus, PaymentMethod, Product, Tenant } from "@repo/types";
+import type { Banner, Category, CmsPage, Coupon, Customer, Order, OrderStatus, PaymentMethod, Product, Staff, StoreSettings, Tenant } from "@repo/types";
 
 const IMG = [
   "photo-1602810318383-e386cc2a3ccf",
@@ -13,9 +13,20 @@ const IMG = [
 const img = (i: number) => `https://images.unsplash.com/${IMG[i % IMG.length]}?auto=format&fit=crop&w=800&q=80`;
 
 // Two tenants with different brand colors to prove theming.
+const allFeatures = (): Tenant["features"] => ({ reviews: true, wishlist: true, coupons: true, bkash: true, nagad: true, card: true, cod: true });
+
 export const tenants: Tenant[] = [
-  { id: "t_001", slug: "desh", name: "Desh Store", logoText: "DS", theme: { brand: "15 118 110", brandFg: "255 255 255" }, plan: "Pro", status: "active" },
-  { id: "t_002", slug: "urban", name: "Urban Kicks", logoText: "UK", theme: { brand: "79 70 229", brandFg: "255 255 255" }, plan: "Business", status: "active" },
+  {
+    id: "t_001", slug: "desh", name: "Desh Store", logoText: "DS", customDomain: "shop.desh.example",
+    theme: { brand: "15 118 110", brandFg: "255 255 255", font: "noto-bengali" },
+    currency: "BDT", locale: "bn", features: allFeatures(), plan: "Pro", status: "active",
+  },
+  {
+    id: "t_002", slug: "urban", name: "Urban Kicks", logoText: "UK", customDomain: "kicks.example.com",
+    theme: { brand: "79 70 229", brandFg: "255 255 255", font: "inter" },
+    currency: "BDT", locale: "bn", features: { ...allFeatures(), reviews: false, coupons: false },
+    plan: "Business", status: "active",
+  },
 ];
 
 export const categories: Category[] = [
@@ -91,6 +102,7 @@ export const products: Product[] = rows.map(([slug, name, brand, categoryId, pri
     inStock,
     description: `${name}, প্রতিদিনের ব্যবহারের জন্য টেকসই ও আরামদায়ক। ${brand} থেকে।`,
     sizes: wearable ? ["S", "M", "L", "XL"] : undefined,
+    colors: wearable ? ["কালো", "সাদা", "নেভি"] : undefined,
     specs: { ব্র্যান্ড: brand, ক্যাটেগরি: catName, ডেলিভারি: "২–৪ কার্যদিবস" },
     stock: inStock ? 5 + ((i * 13) % 60) : 0,
     published: true,
@@ -112,9 +124,9 @@ export const customers: Customer[] = [
 ];
 
 export const coupons: Coupon[] = [
-  { code: "SAVE10", type: "percent", value: 10, minSubtotal: 0, label: "১০% ছাড়", active: true },
-  { code: "EID500", type: "flat", value: 500, minSubtotal: 3000, label: "৳৫০০ ছাড়", active: true },
-  { code: "FREESHIP", type: "free_shipping", value: 0, minSubtotal: 1000, label: "ফ্রি শিপিং", active: true },
+  { code: "SAVE10", type: "percent", value: 10, minSubtotal: 0, label: "১০% ছাড়", active: true, usageCount: 48 },
+  { code: "EID500", type: "flat", value: 500, minSubtotal: 3000, label: "৳৫০০ ছাড়", active: true, usageCount: 17 },
+  { code: "FREESHIP", type: "free_shipping", value: 0, minSubtotal: 1000, label: "ফ্রি শিপিং", active: true, usageCount: 26 },
 ];
 
 const statuses: OrderStatus[] = ["pending", "confirmed", "packed", "shipped", "delivered", "delivered", "cancelled", "shipped", "confirmed", "delivered"];
@@ -139,3 +151,33 @@ export const orders: Order[] = statuses.map((status, i) => {
     createdAt: `2026-12-${String(5 + i).padStart(2, "0")}T10:00:00+06:00`,
   };
 });
+
+export const staff: Staff[] = [
+  { id: "s1", name: "আরিফ হাসান", email: "arif@deshstore.example", phone: "01811111111", role: "owner", active: true, joinedAt: "2026-01-10T09:00:00+06:00" },
+  { id: "s2", name: "মিতা চৌধুরী", email: "mita@deshstore.example", phone: "01822222222", role: "manager", active: true, joinedAt: "2026-03-04T09:00:00+06:00" },
+  { id: "s3", name: "জাহিদ রহমান", email: "jahid@deshstore.example", phone: "01833333333", role: "staff", active: true, joinedAt: "2026-06-18T09:00:00+06:00" },
+  { id: "s4", name: "সাবরিনা আক্তার", email: "sabrina@deshstore.example", phone: "01844444444", role: "staff", active: false, joinedAt: "2026-08-02T09:00:00+06:00" },
+];
+
+export const banners: Banner[] = [
+  { id: "b1", title: "নতুন বছরের অফার", subtitle: "সব পণ্যে ২০% পর্যন্ত ছাড়", image: img(1), link: "/category/electronics", position: "hero", order: 1, active: true },
+  { id: "b2", title: "ফ্রি ডেলিভারি", subtitle: "৳১৫০০-এর বেশি অর্ডারে ফ্রি শিপিং", image: img(3), link: "/category/home", position: "hero", order: 2, active: true },
+  { id: "b3", title: "বিউটি উইক", subtitle: "স্কিনকেয়ারে বিশেষ ছাড়", image: img(5), link: "/category/beauty", position: "promo", order: 1, active: false },
+];
+
+export const cmsPages: CmsPage[] = [
+  { id: "pg1", slug: "about", title: "আমাদের সম্পর্কে", body: "Desh Store একটি বাংলাদেশী অনলাইন স্টোর। আমরা মানসম্মত পণ্য সাশ্রয়ী মূল্যে পৌঁছে দিই।", published: true, updatedAt: "2026-10-01T10:00:00+06:00" },
+  { id: "pg2", slug: "contact", title: "যোগাযোগ", body: "হটলাইন: ০৯xxx-xxxxxx\nইমেইল: support@example.com\nঠিকানা: ঢাকা, বাংলাদেশ", published: true, updatedAt: "2026-10-01T10:00:00+06:00" },
+  { id: "pg3", slug: "faq", title: "সাধারণ প্রশ্নোত্তর", body: "অর্ডার কীভাবে ট্র্যাক করব?\nঅ্যাকাউন্টে লগ ইন করে অর্ডার হিস্ট্রি দেখুন।", published: true, updatedAt: "2026-10-01T10:00:00+06:00" },
+  { id: "pg4", slug: "return-policy", title: "রিটার্ন নীতিমালা", body: "ডেলিভারির ৭ দিনের মধ্যে ক্ষতিগ্রস্ত পণ্য রিটার্ন করা যাবে।", published: true, updatedAt: "2026-10-01T10:00:00+06:00" },
+  { id: "pg5", slug: "privacy", title: "গোপনীয়তা নীতি", body: "আমরা আপনার ব্যক্তিগত তথ্য তৃতীয় পক্ষের সাথে শেয়ার করি না।", published: true, updatedAt: "2026-10-01T10:00:00+06:00" },
+  { id: "pg6", slug: "terms", title: "ব্যবহারের শর্তাবলী", body: "এই সাইট ব্যবহার করে আপনি নীতিমালায় সম্মত হচ্ছেন।", published: true, updatedAt: "2026-10-01T10:00:00+06:00" },
+];
+
+export const storeSettings: StoreSettings = {
+  store: { name: "Desh Store", phone: "09XXXXXXXXX", email: "support@example.com", address: "ঢাকা, বাংলাদেশ", locale: "bn" },
+  domain: { primary: "desh.platform.com", custom: "" },
+  theme: { brand: "15 118 110", brandFg: "255 255 255", font: "noto-bengali" },
+  shipping: { freeShippingThreshold: 1500, zones: [{ id: "z1", name: "ঢাকা সিটি", fee: 60, codAvailable: true }, { id: "z2", name: "ঢাকার বাইরে", fee: 120, codAvailable: true }, { id: "z3", name: "চট্টগ্রাম", fee: 120, codAvailable: false }] },
+  payments: { cod: true, bkash: false, nagad: false, card: false },
+};

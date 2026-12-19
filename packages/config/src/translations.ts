@@ -1,0 +1,98 @@
+// Keys are the canonical Bangla UI strings already used in components.
+// Adding a pair here makes that string translatable without touching markup:
+//   const t = useTranslations(); t("গ্রাহক")
+export const translations: { bn: string; en: string }[] = [
+  // common
+  { bn: "সংরক্ষণ", en: "Save" }, { bn: "বাতিল", en: "Cancel" }, { bn: "মুছুন", en: "Delete" },
+  { bn: "সম্পাদনা", en: "Edit" }, { bn: "যোগ করুন", en: "Add" }, { bn: "নতুন", en: "New" },
+  { bn: "খুঁজুন", en: "Search" }, { bn: "ফিল্টার", en: "Filter" }, { bn: "সব", en: "All" },
+  { bn: "বিবরণ", en: "Details" }, { bn: "দেখুন", en: "View" }, { bn: "বন্ধ", en: "Off" },
+  { bn: "সক্রিয়", en: "Active" }, { bn: "নিষ্ক্রিয়", en: "Inactive" }, { bn: "প্রকাশিত", en: "Published" },
+  { bn: "খসড়া", en: "Draft" }, { bn: "লোড হচ্ছে…", en: "Loading…" }, { bn: "আবার চেষ্টা করুন", en: "Try again" },
+  { bn: "নিশ্চিত করুন", en: "Confirm" }, { bn: "হ্যাঁ", en: "Yes" }, { bn: "না", en: "No" },
+  { bn: "ভাষা", en: "Language" }, { bn: "বাংলা", en: "Bangla" }, { bn: "English", en: "English" },
+  { bn: "টেন্যান্ট বদলান", en: "Switch tenant" },
+  { bn: "লগইন", en: "Sign in" }, { bn: "লগআউট", en: "Sign out" }, { bn: "নিবন্ধন", en: "Register" },
+  // navigation
+  { bn: "হোম", en: "Home" }, { bn: "ড্যাশবোর্ড", en: "Dashboard" }, { bn: "অর্ডার", en: "Orders" },
+  { bn: "পণ্য", en: "Products" }, { bn: "ইনভেন্টরি", en: "Inventory" }, { bn: "ক্যাটেগরি", en: "Categories" },
+  { bn: "গ্রাহক", en: "Customers" }, { bn: "কুপন", en: "Coupons" },
+  { bn: "ব্যানার ও CMS", en: "Banners & CMS" }, { bn: "স্টাফ ও রোল", en: "Staff & roles" },
+  { bn: "সেটিংস", en: "Settings" }, { bn: "কার্ট", en: "Cart" }, { bn: "অ্যাকাউন্ট", en: "Account" },
+  { bn: "অনুসন্ধান", en: "Search" }, { bn: "উইশলিস্ট", en: "Wishlist" },
+  // storefront home
+  { bn: "নতুন বছরের অফার", en: "New Year Offer" }, { bn: "সব পণ্যে ২০% পর্যন্ত ছাড়", en: "Up to 20% off on everything" },
+  { bn: "ফ্রি ডেলিভারি", en: "Free Delivery" }, { bn: "৳১৫০০-এর বেশি অর্ডারে ফ্রি শিপিং", en: "Free shipping on orders over ৳1,500" },
+  { bn: "বিউটি উইক", en: "Beauty Week" }, { bn: "স্কিনকেয়ারে বিশেষ ছাড়", en: "Special offers on skincare" },
+  { bn: "জনপ্রিয় পণ্য", en: "Popular products" }, { bn: "নতুন আগমন", en: "New arrivals" },
+  { bn: "ক্যাটেগরি", en: "Categories" }, { bn: "গ্রাহকের মতামত", en: "What customers say" },
+  { bn: "গ্রাহকদের মতামত", en: "What customers say" },
+  { bn: "অফার ও নতুন পণ্যের খবর আগে পান।", en: "Get offers and new arrivals first." },
+  { bn: "এখন কিনুন", en: "Shop now" }, { bn: "আগের ব্যানার", en: "Previous banner" },
+  { bn: "পরবর্তী ব্যানার", en: "Next banner" }, { bn: "হিরো ব্যানার", en: "Hero banner" },
+  { bn: "ধন্যবাদ, সাবস্ক্রাইব হয়েছে!", en: "Thanks for subscribing!" },
+  { bn: "সঠিক ইমেইল দিন", en: "Enter a valid email" },
+  { bn: "নিউজলেটার", en: "Newsletter" }, { bn: "সাবস্ক্রাইব", en: "Subscribe" },
+  { bn: "আপনার ইমেইল দিন", en: "Enter your email" }, { bn: "আমাদের সম্পর্কে", en: "About us" },
+  { bn: "যোগাযোগ", en: "Contact" }, { bn: "সাধারণ প্রশ্নোত্তর", en: "FAQ" }, { bn: "সাধারণ প্রশ্ন", en: "FAQ" },
+  { bn: "সব মূল্য ৳ BDT", en: "All prices in BDT (৳)" }, { bn: "ফুটার লিংক", en: "Footer links" },
+  { bn: "নতুন কালেকশন ও অফার জানতে সাবস্ক্রাইব করুন", en: "Subscribe for new collections and offers" },
+  { bn: "রিটার্ন নীতিমালা", en: "Return policy" }, { bn: "গোপনীয়তা নীতি", en: "Privacy policy" },
+  { bn: "ব্যবহারের শর্তাবলী", en: "Terms of use" },
+  // listing & product
+  { bn: "ব্র্যান্ড", en: "Brand" }, { bn: "দাম", en: "Price" }, { bn: "রেটিং", en: "Rating" },
+  { bn: "মজুদ", en: "Availability" }, { bn: "সাজান", en: "Sort" }, { bn: "গ্রিড", en: "Grid" },
+  { bn: "তালিকা", en: "List" }, { bn: "পরবর্তী", en: "Next" }, { bn: "আগের", en: "Previous" },
+  { bn: "কার্টে যোগ করুন", en: "Add to cart" }, { bn: "এখনই কিনুন", en: "Buy now" },
+  { bn: "স্টক শেষ", en: "Out of stock" }, { bn: "স্টক আছে", en: "In stock" },
+  { bn: "কম স্টক", en: "Low stock" }, { bn: "স্টক নেই", en: "Out of stock" },
+  { bn: "বর্ণনা", en: "Description" }, { bn: "স্পেসিফিকেশন", en: "Specifications" },
+  { bn: "রিভিউ", en: "Reviews" }, { bn: "সম্পর্কিত পণ্য", en: "Related products" },
+  { bn: "সাইজ", en: "Size" }, { bn: "রং", en: "Color" }, { bn: "পরিমাণ", en: "Quantity" },
+  { bn: "উইশলিস্টে যোগ করুন", en: "Add to wishlist" },
+  // cart & checkout
+  { bn: "আপনার কার্ট", en: "Your cart" }, { bn: "কার্ট খালি", en: "Your cart is empty" },
+  { bn: "কুপন কোড", en: "Coupon code" }, { bn: "কুপন প্রয়োগ", en: "Apply coupon" },
+  { bn: "মোট", en: "Total" }, { bn: "সাবটোটাল", en: "Subtotal" }, { bn: "শিপিং", en: "Shipping" },
+  { bn: "ছাড়", en: "Discount" }, { bn: "চেকআউট", en: "Checkout" },
+  { bn: "ঠিকানা", en: "Address" }, { bn: "ডেলিভারি", en: "Delivery" }, { bn: "পেমেন্ট", en: "Payment" },
+  { bn: "পর্যালোচনা", en: "Review" }, { bn: "অর্ডার দিন", en: "Place order" },
+  { bn: "ক্যাশ অন ডেলিভারি", en: "Cash on delivery" }, { bn: "অতিথি হিসেবে কেনাকাটা", en: "Guest checkout" },
+  { bn: "অর্ডার সফল", en: "Order successful" }, { bn: "অর্ডার ট্র্যাকিং", en: "Order tracking" },
+  // account
+  { bn: "প্রোফাইল", en: "Profile" }, { bn: "ঠিকানা বই", en: "Address book" },
+  { bn: "অর্ডার ইতিহাস", en: "Order history" }, { bn: "পাসওয়ার্ড ভুলে গেছেন?", en: "Forgot password?" },
+  { bn: "ইমেইল", en: "Email" }, { bn: "পাসওয়ার্ড", en: "Password" }, { bn: "নাম", en: "Name" },
+  { bn: "ফোন", en: "Phone" }, { bn: "নতুন ঠিকানা", en: "New address" },
+  // admin
+  { bn: "অ্যাডমিন", en: "Admin" }, { bn: "মালিক", en: "Owner" }, { bn: "ম্যানেজার", en: "Manager" },
+  { bn: "স্টাফ", en: "Staff" }, { bn: "প্ল্যাটফর্ম অ্যাডমিন", en: "Platform admin" },
+  { bn: "বিক্রয়", en: "Sales" }, { bn: "ক্রেতা", en: "Customers" }, { bn: "কম স্টকের পণ্য", en: "Low stock products" },
+  { bn: "সাম্প্রতিক অর্ডার", en: "Recent orders" }, { bn: "শীর্ষ পণ্য", en: "Top products" },
+  { bn: "দোকানের তথ্য", en: "Store info" }, { bn: "ডোমেইন", en: "Domain" },
+  { bn: "থিম", en: "Theme" }, { bn: "ডেলিভারি জোন", en: "Shipping zones" },
+  { bn: "পেমেন্ট", en: "Payments" }, { bn: "নতুন পণ্য", en: "New product" },
+  { bn: "নতুন কুপন", en: "New coupon" }, { bn: "নতুন tenant", en: "New tenant" },
+  { bn: "নতুন স্টাফ", en: "New staff" }, { bn: "নতুন ব্যানার", en: "New banner" },
+  { bn: "নতুন পেজ", en: "New page" }, { bn: "প্ল্যান", en: "Plan" }, { bn: "অবস্থা", en: "Status" },
+  { bn: "স্থগিত", en: "Suspended" }, { bn: "মোট tenant", en: "Total tenants" },
+  { bn: "ইনভয়েস", en: "Invoice" }, { bn: "প্রিন্ট", en: "Print" },
+  { bn: "সম্পাদনা করুন", en: "Edit" }, { bn: "বাল্ক অ্যাকশন", en: "Bulk actions" },
+  { bn: "ভেরিয়েন্ট", en: "Variants" }, { bn: "ইমেজ আপলোড", en: "Image upload" },
+  { bn: "নতুন ক্যাটেগরি", en: "New category" }, { bn: "অ্যাক্সেস আছে", en: "Has access" },
+  { bn: "অ্যাক্সেস নেই", en: "No access" }, { bn: "রোল", en: "Role" },
+  // messages / feedback
+  { bn: "কোনো পণ্য পাওয়া যায়নি", en: "No products found" },
+  { bn: "কোনো গ্রাহক পাওয়া যায়নি", en: "No customers found" },
+  { bn: "কোনো অর্ডার নেই", en: "No orders yet" },
+  { bn: "এই পেজটি লোড করা যায়নি", en: "This page could not be loaded" },
+  { bn: "অস্থায়ী সমস্যা হতে পারে। আবার চেষ্টা করুন।", en: "Something went wrong. Please try again." },
+  { bn: "ব্যর্থ", en: "Failed" }, { bn: "সফল", en: "Success" },
+  { bn: "আপনার অর্ডার সফলভাবে সম্পন্ন হয়েছে", en: "Your order was placed successfully" },
+];
+
+export function messagesFor(locale: string): Record<string, string> {
+  return Object.fromEntries(
+    translations.map((entry) => [entry.bn, locale === "en" ? entry.en : entry.bn]),
+  );
+}

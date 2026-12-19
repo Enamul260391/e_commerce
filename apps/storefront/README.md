@@ -1,25 +1,22 @@
-# Storefront (frontend, mock data)
+# Storefront
 
-Next.js 15 App Router, TypeScript, Tailwind. Backend সংযুক্ত হওয়ার আগ পর্যন্ত সব ডেটা mock।
-
-```bash
-pnpm install        # বা npm install
-pnpm dev            # http://localhost:3000
-```
-
-## Tenant switching
-- Subdomain: `urban.example.com` → Urban Kicks theme (production)
-- Local: `http://localhost:3000/?tenant=urban` → Urban Kicks theme
-- Default: Desh Store
+Customer-facing Next.js 15 App Router app. See the [root README](../../README.md) for setup, env vars, demo admin credentials and tenant switching.
 
 ## Structure
-- `middleware.ts`: tenant resolve করে `x-tenant` header সেট করে
-- `lib/types.ts`: backend-agnostic DTO। Laravel বা Rust একই shape return করবে
-- `lib/mock-data.ts`: ২ tenant, ৮ ক্যাটেগরি, ৪০ পণ্য, ৫ গ্রাহক, ৩ কুপন, ১০ অর্ডার
-- `lib/api.ts`: একমাত্র data-access layer। এখানে `fetch()` বসালে UI বদলাবে না
-- `lib/pricing.ts`: ডেলিভারি, কুপন, মোট হিসাব
-- `lib/cart-store.ts`: Zustand + localStorage persist (`cart-v1`)
-- `tailwind.config.ts` + `app/globals.css`: design tokens। Tenant theme শুধু CSS variable বদলায়
 
-## এখনো নেই
-Admin app, monorepo (pnpm workspaces/Turborepo), shadcn/ui, React Hook Form + Zod, next-intl, Drawer/Modal/Toast, Vitest/Playwright, ESLint/Husky, wishlist persistence, price/size filter sidebar, mobile filter drawer।
+- `app/` — routes: home, `/category/[slug]`, `/product/[slug]` (alias of `/products/[slug]`), search, cart, checkout, account, `/pages/[slug]`, `/track`
+- `components/` — client/server components; all shared primitives come from `@repo/ui`
+- `lib/` — Zustand cart/wishlist stores and the server-side tenant resolver
+- `middleware.ts` — resolves tenant from custom domain, subdomain, `?tenant=` or cookie
+- `e2e/checkout.spec.ts` — Playwright guest checkout flow
+
+## Data
+
+All data comes from `@repo/api-client` (`packages/api-client/src/api.ts` and `admin-api.ts`). No `lib/api.ts` or `lib/mock-data.ts` lives in this app.
+
+## Testing
+
+```bash
+pnpm --filter storefront test       # Vitest + Testing Library
+pnpm --filter storefront test:e2e   # Playwright (run `pnpm exec playwright install` once)
+```
