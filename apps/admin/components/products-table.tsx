@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -52,7 +54,7 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
       {selected.size > 0 && (
         <div className="flex items-center justify-between rounded-card bg-line/40 px-4 py-3 text-sm">
           <span>{selected.size} টি নির্বাচিত</span>
-          <Button variant="outline" className="!py-1.5 text-red-600" onClick={() => setConfirmOpen(true)}>নির্বাচিত মুছুন</Button>
+          <Button variant="outline" className="!py-1.5 text-red-600" onClick={() => setConfirmOpen(true)}><T k="নির্বাচিত মুছুন" /></Button>
         </div>
       )}
 
@@ -61,12 +63,12 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
           <thead className="bg-line/30 text-xs text-muted">
             <tr>
               <th className="p-3"><input type="checkbox" aria-label="সব নির্বাচন" checked={allChecked} onChange={toggleAll} className="accent-brand" /></th>
-              <th className="p-3">পণ্য</th>
-              <th className="p-3">ক্যাটেগরি</th>
-              <th className="p-3">দাম</th>
-              <th className="p-3">স্টক</th>
-              <th className="p-3">প্রকাশ</th>
-              <th className="p-3"><span className="sr-only">কাজ</span></th>
+              <th className="p-3"><T k="পণ্য" /></th>
+              <th className="p-3"><T k="ক্যাটেগরি" /></th>
+              <th className="p-3"><T k="দাম" /></th>
+              <th className="p-3"><T k="স্টক" /></th>
+              <th className="p-3"><T k="প্রকাশ" /></th>
+              <th className="p-3"><span className="sr-only"><T k="কাজ" /></span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -100,12 +102,12 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${r.published ? "left-5" : "left-0.5"}`} />
                   </button>
                 </td>
-                <td className="p-3 text-right"><Link href={`/products/${r.id}`} className="text-brand hover:underline">সম্পাদনা</Link></td>
+                <td className="p-3 text-right"><Link href={`/products/${r.id}`} className="text-brand hover:underline"><T k="সম্পাদনা" /></Link></td>
               </tr>
             ))}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="p-6 text-center text-sm text-muted">কোনো পণ্য পাওয়া যায়নি।</p>}
+        {rows.length === 0 && <p className="p-6 text-center text-sm text-muted"><T k="কোনো পণ্য পাওয়া যায়নি।" /></p>}
       </div>
 
       <Modal
@@ -114,12 +116,12 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
         title="নির্বাচিত পণ্য মুছবেন?"
         footer={
           <>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)}>বাতিল</Button>
-            <Button className="bg-red-600 text-white" disabled={pending} onClick={removeSelected}>মুছে ফেলুন</Button>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}><T k="বাতিল" /></Button>
+            <Button className="bg-red-600 text-white" disabled={pending} onClick={removeSelected}><T k="মুছে ফেলুন" /></Button>
           </>
         }
       >
-        <p>এই কাজটি ফেরানো যাবে না।</p>
+        <p><T k="এই কাজটি ফেরানো যাবে না।" /></p>
       </Modal>
     </div>
   );

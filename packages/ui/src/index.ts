@@ -14,4 +14,6 @@ export * from "./tabs";
 export * from "./accordion";
 export * from "./toast";
 export * from "./locale-switcher";
+export * from "./page-header";
+export * from "./t";
 export { cn } from "./lib/cn";

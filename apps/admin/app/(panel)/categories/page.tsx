@@ -1,7 +1,7 @@
 import { listAllProducts, listCategories } from "@repo/api-client";
 import { assertAccess } from "@/lib/session";
 import { CategoryReorder } from "@/components/category-reorder";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@repo/ui";
 
 export default async function CategoriesPage() {
   await assertAccess("/categories");

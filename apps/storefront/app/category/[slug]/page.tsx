@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBrands, getCategoryBySlug, getProductsPage, type ProductFilters } from "@repo/api-client";
@@ -57,14 +58,14 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   return (
     <div className="grid gap-8 md:grid-cols-[220px_1fr]">
       <aside className="hidden md:block">
-        <h2 className="mb-4 text-sm font-semibold">ফিল্টার</h2>
+        <h2 className="mb-4 text-sm font-semibold"><T k="ফিল্টার" /></h2>
         {form}
       </aside>
 
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">{category.name}</h1>
+            <h1 className="text-2xl font-bold"><T k={category.name} /></h1>
             <p className="mt-1 text-sm text-muted">{result.total} টি পণ্য</p>
           </div>
           <div className="flex items-center gap-2">
@@ -87,7 +88,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         </div>
 
         {result.items.length === 0 ? (
-          <EmptyState title="এই ফিল্টারে কোনো পণ্য নেই" description="ফিল্টার বদলে আবার দেখুন।" action={<Link href={`/category/${slug}`} className="font-semibold text-brand">সব পণ্য দেখুন</Link>} />
+          <EmptyState title="এই ফিল্টারে কোনো পণ্য নেই" description="ফিল্টার বদলে আবার দেখুন।" action={<Link href={`/category/${slug}`} className="font-semibold text-brand"><T k="সব পণ্য দেখুন" /></Link>} />
         ) : (
           <>
             {view === "grid" ? (

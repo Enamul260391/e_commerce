@@ -1,4 +1,7 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { T } from "@repo/ui";
+
 import { useEffect, useState } from "react";
 import { Heart, Minus, Plus } from "lucide-react";
 import type { Product } from "@repo/types";
@@ -10,6 +13,7 @@ import { Button, useToast } from "@repo/ui";
 export function ProductActions({ product }: { product: Product }) {
   const add = useCart((s) => s.add);
   const { toast } = useToast();
+  const t = useTranslations();
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
   const [color, setColor] = useState<string | undefined>(product.colors?.[0]);
   const [qty, setQty] = useState(1);
@@ -22,19 +26,19 @@ export function ProductActions({ product }: { product: Product }) {
 
   function handleAdd() {
     add(product, qty, size, color);
-    toast("কার্টে যোগ হয়েছে");
+    toast(t("কার্টে যোগ হয়েছে"));
   }
 
   function handleWish() {
     toggleWish(product.id);
-    toast(wished ? "উইশলিস্ট থেকে বাদ দেওয়া হয়েছে" : "উইশলিস্টে যোগ করা হয়েছে");
+    toast(wished ? t("উইশলিস্ট থেকে বাদ দেওয়া হয়েছে") : t("উইশলিস্টে যোগ করা হয়েছে"));
   }
 
   const selector = (
     <>
       {product.sizes && (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">সাইজ</legend>
+          <legend className="mb-2 text-sm font-medium"><T k="সাইজ" /></legend>
           <div className="flex flex-wrap gap-2">
             {product.sizes.map((s) => (
               <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)}
@@ -47,7 +51,7 @@ export function ProductActions({ product }: { product: Product }) {
       )}
       {product.colors && (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">রং</legend>
+          <legend className="mb-2 text-sm font-medium"><T k="রং" /></legend>
           <div className="flex flex-wrap gap-2">
             {product.colors.map((c) => (
               <button key={c} type="button" aria-pressed={color === c} onClick={() => setColor(c)}
@@ -66,17 +70,17 @@ export function ProductActions({ product }: { product: Product }) {
       {selector}
 
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium">পরিমাণ</span>
+        <span className="text-sm font-medium"><T k="পরিমাণ" /></span>
         <div className="flex items-center rounded-full border border-line">
-          <button type="button" aria-label="কমান" onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><Minus size={16} /></button>
+          <button type="button" aria-label={t("কমান")} onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><Minus size={16} /></button>
           <span className="w-8 text-center text-sm" aria-live="polite">{qty}</span>
-          <button type="button" aria-label="বাড়ান" onClick={() => setQty((q) => Math.min(99, q + 1))} className="p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><Plus size={16} /></button>
+          <button type="button" aria-label={t("বাড়ান")} onClick={() => setQty((q) => Math.min(99, q + 1))} className="p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><Plus size={16} /></button>
         </div>
       </div>
 
       <div className="flex gap-3">
-        <Button className="flex-1 py-3" disabled={!canBuy} onClick={handleAdd}>{product.inStock ? "কার্টে যোগ করুন" : "স্টক শেষ"}</Button>
-        <button type="button" aria-pressed={wished} aria-label="উইশলিস্টে যোগ করুন" onClick={handleWish}
+        <Button className="flex-1 py-3" disabled={!canBuy} onClick={handleAdd}><T k={product.inStock ? "কার্টে যোগ করুন" : "স্টক শেষ"} /></Button>
+        <button type="button" aria-pressed={wished} aria-label={t("উইশলিস্টে যোগ করুন")} onClick={handleWish}
           className="rounded-full border border-line p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           <Heart size={20} className={wished ? "fill-red-500 text-red-500" : ""} />
         </button>
@@ -88,7 +92,7 @@ export function ProductActions({ product }: { product: Product }) {
           <p className="truncate text-xs text-muted">{product.name}</p>
           <p className="font-semibold">{formatBDT(product.price.amount)}</p>
         </div>
-        <Button disabled={!canBuy} onClick={handleAdd}>কার্টে যোগ</Button>
+        <Button disabled={!canBuy} onClick={handleAdd}><T k="কার্টে যোগ" /></Button>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { createOrder } from "@repo/api-client";
+import { createOrder, getCurrentCustomer } from "@repo/api-client";
 import type { Address, OrderLine, PaymentMethod } from "@repo/types";
 
 export async function placeDemoOrder(input: {
@@ -10,7 +10,8 @@ export async function placeDemoOrder(input: {
   paymentMethod: PaymentMethod;
   address: Address;
 }) {
-  const order = await createOrder({ customerId: "cu1", ...input });
+  const customer = await getCurrentCustomer();
+  const order = await createOrder({ customerId: customer.id, ...input });
   revalidatePath("/account");
   revalidatePath("/super");
   return order.id;

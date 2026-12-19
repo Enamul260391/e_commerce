@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import { Skeleton } from "@repo/ui";
 
 export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: number }) {
@@ -11,7 +12,7 @@ export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: nu
           ))}
         </div>
       ))}
-      <span className="sr-only">লোড হচ্ছে…</span>
+      <span className="sr-only"><T k="লোড হচ্ছে…" /></span>
     </div>
   );
 }
@@ -25,7 +26,7 @@ export function CardSkeleton() {
           <Skeleton className="h-8 w-1/2" />
         </div>
       ))}
-      <span className="sr-only">লোড হচ্ছে…</span>
+      <span className="sr-only"><T k="লোড হচ্ছে…" /></span>
     </div>
   );
 }

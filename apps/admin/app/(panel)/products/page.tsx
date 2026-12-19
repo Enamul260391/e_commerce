@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import Link from "next/link";
 import { listAllProducts, listCategories } from "@repo/api-client";
 import { assertAccess } from "@/lib/session";
@@ -34,19 +35,19 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">পণ্য</h1>
-        <Link href="/products/new" className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-fg">নতুন পণ্য</Link>
+        <h1 className="text-2xl font-bold"><T k="পণ্য" /></h1>
+        <Link href="/products/new" className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-fg"><T k="নতুন পণ্য" /></Link>
       </div>
 
       <form className="flex flex-wrap items-center gap-2">
         <Input name="q" defaultValue={sp.q} placeholder="নাম বা ব্র্যান্ড খুঁজুন" className="max-w-xs" aria-label="পণ্য খুঁজুন" />
         <select name="status" defaultValue={status} aria-label="অবস্থা" className="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm">
-          <option value="all">সব</option>
-          <option value="published">প্রকাশিত</option>
-          <option value="draft">ড্রাফট</option>
-          <option value="out">স্টক শেষ</option>
+          <option value="all"><T k="সব" /></option>
+          <option value="published"><T k="প্রকাশিত" /></option>
+          <option value="draft"><T k="ড্রাফট" /></option>
+          <option value="out"><T k="স্টক শেষ" /></option>
         </select>
-        <Button type="submit" variant="outline">ফিল্টার</Button>
+        <Button type="submit" variant="outline"><T k="ফিল্টার" /></Button>
       </form>
 
       <p className="text-sm text-muted">{rows.length} টি পণ্য</p>

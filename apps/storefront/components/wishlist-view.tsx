@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getProductById } from "@repo/api-client";
@@ -15,7 +17,7 @@ export function WishlistView() {
   const items = ids.map((id) => getProductById(id)).filter((p): p is NonNullable<typeof p> => !!p);
   if (items.length === 0) {
     return (
-      <EmptyState title="উইশলিস্ট খালি" description="পছন্দের পণ্যে হার্ট চাপলে এখানে জমা থাকবে।" action={<Link href="/" className="font-semibold text-brand">কেনাকাটা শুরু করুন</Link>} />
+      <EmptyState title="উইশলিস্ট খালি" description="পছন্দের পণ্যে হার্ট চাপলে এখানে জমা থাকবে।" action={<Link href="/" className="font-semibold text-brand"><T k="কেনাকাটা শুরু করুন" /></Link>} />
     );
   }
   return (

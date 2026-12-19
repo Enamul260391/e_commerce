@@ -6,15 +6,21 @@ export const EXPRESS_FEE = 150;
 
 export function applyCoupon(coupon: Coupon | null | undefined, subtotal: number) {
   if (!coupon || subtotal < coupon.minSubtotal) return { discount: 0, freeShipping: false };
-  if (coupon.type === "percent") return { discount: Math.round((subtotal * coupon.value) / 100), freeShipping: false };
+  if (coupon.type === "percent") return { discount: Math.min(subtotal, Math.round((subtotal * coupon.value) / 100)), freeShipping: false };
   if (coupon.type === "flat") return { discount: Math.min(coupon.value, subtotal), freeShipping: false };
   return { discount: 0, freeShipping: true };
 }
 
 export function calcTotals(subtotal: number, opts: { coupon?: Coupon | null; express?: boolean } = {}) {
   const { discount, freeShipping } = applyCoupon(opts.coupon, subtotal);
-  const base = opts.express ? EXPRESS_FEE : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-  const shipping = freeShipping ? 0 : base;
+  // Express is a paid upgrade: a free-shipping coupon covers standard delivery
+  // only, otherwise the summary would show ৳0 for a 1-day delivery advertised
+  // as ৳150 in the delivery step.
+  const shipping = opts.express
+    ? EXPRESS_FEE
+    : freeShipping || subtotal >= FREE_SHIPPING_THRESHOLD
+      ? 0
+      : SHIPPING_FEE;
   return { subtotal, discount, shipping, total: subtotal - discount + shipping };
 }
 

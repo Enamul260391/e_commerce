@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useEffect, useState, useTransition, type ChangeEvent, type DragEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -10,7 +12,7 @@ import { saveProduct, uploadProductImages } from "@/app/actions";
 import { formatBDT, type ProductInput } from "@repo/api-client";
 import type { Variant } from "@repo/types";
 import { Button, Input, Select, useToast } from "@repo/ui";
-import { Field } from "@/components/field";
+import { Field } from "@repo/ui";
 
 const schema = z.object({
   name: z.string().min(2, "নাম লিখুন"),
@@ -118,7 +120,7 @@ export function ProductForm({
           <Field label="ব্র্যান্ড" error={errors.brand?.message}><Input {...register("brand")} /></Field>
           <Field label="ক্যাটেগরি" error={errors.categoryId?.message}>
             <Select {...register("categoryId")}>
-              <option value="">বাছাই করুন</option>
+              <option value=""><T k="বাছাই করুন" /></option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
           </Field>
@@ -134,11 +136,11 @@ export function ProductForm({
 
         <section className="space-y-3 rounded-card border border-line p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">ভেরিয়েন্ট</h2>
-            <Button type="button" variant="outline" onClick={addVariant}><Plus size={16} /> যোগ করুন</Button>
+            <h2 className="font-semibold"><T k="ভেরিয়েন্ট" /></h2>
+            <Button type="button" variant="outline" onClick={addVariant}><Plus size={16} /><T k="যোগ করুন" /></Button>
           </div>
           {rows.length === 0 ? (
-            <p className="text-sm text-muted">কোনো ভেরিয়েন্ট নেই। সাধারণ পণ্য হলে খালি রাখুন।</p>
+            <p className="text-sm text-muted"><T k="কোনো ভেরিয়েন্ট নেই। সাধারণ পণ্য হলে খালি রাখুন।" /></p>
           ) : (
             <ul className="space-y-3">
               {rows.map((row, i) => (
@@ -167,15 +169,15 @@ export function ProductForm({
 
       <aside className="h-fit space-y-6">
         <section className="space-y-3 rounded-card border border-line p-5">
-          <h2 className="font-semibold">ছবি আপলোড</h2>
+          <h2 className="font-semibold"><T k="ছবি আপলোড" /></h2>
           <label
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             className={`grid cursor-pointer place-items-center rounded-card border-2 border-dashed p-6 text-center text-sm ${dragging ? "border-brand bg-brand/5" : "border-line"}`}
           >
-            <span>ছবি এখানে টেনে আনুন, অথবা ক্লিক করুন</span>
-            <span className="text-xs text-muted">সর্বোচ্চ ৬টি, JPG/PNG/WebP, প্রতিটি ৫ MB</span>
+            <span><T k="ছবি এখানে টেনে আনুন, অথবা ক্লিক করুন" /></span>
+            <span className="text-xs text-muted"><T k="সর্বোচ্চ ৬টি, JPG/PNG/WebP, প্রতিটি ৫ MB" /></span>
             <input type="file" accept="image/*" multiple className="sr-only" onChange={(e: ChangeEvent<HTMLInputElement>) => addFiles(e.target.files)} />
           </label>
           {(existing.length > 0 || previews.length > 0) && (
@@ -189,12 +191,12 @@ export function ProductForm({
               ))}
             </ul>
           )}
-          <p className="text-xs text-muted">ডেমো আপলোড সার্ভারের /public/uploads-এ সংরক্ষিত হয়; প্রোডাকশনে S3/R2 ব্যবহার করুন।</p>
+          <p className="text-xs text-muted"><T k="ডেমো আপলোড সার্ভারের /public/uploads-এ সংরক্ষিত হয়; প্রোডাকশনে S3/R2 ব্যবহার করুন।" /></p>
         </section>
 
         <section className="space-y-4 rounded-card border border-line p-5">
           <label className="flex items-center justify-between gap-3">
-            <span className="font-semibold">স্টোরে প্রকাশ করুন</span>
+            <span className="font-semibold"><T k="স্টোরে প্রকাশ করুন" /></span>
             <input type="checkbox" className="h-5 w-5 accent-brand" {...register("published")} />
           </label>
           <p className="text-xs text-muted">{name ? `"${name}" ` : ""}বন্ধ থাকলে গ্রাহকরা এটি দেখতে পাবেন না।</p>

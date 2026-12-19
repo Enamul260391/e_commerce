@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useState, useTransition, type DragEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -6,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { createCategoryAction, deleteCategoryAction, moveCategoryToAction, reorderCategory } from "@/app/actions";
 import { Button, ConfirmDialog, EmptyState, Input, Modal, Select, useToast } from "@repo/ui";
-import { Field } from "@/components/field";
+import { Field } from "@repo/ui";
 
 type Row = { id: string; name: string; slug: string; count: number; parentId?: string };
 const schema = z.object({
@@ -76,7 +78,7 @@ export function CategoryReorder({ rows }: { rows: Row[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end"><Button onClick={() => setCreateOpen(true)}><Plus size={16} /> নতুন ক্যাটেগরি</Button></div>
+      <div className="flex justify-end"><Button onClick={() => setCreateOpen(true)}><Plus size={16} /><T k="নতুন ক্যাটেগরি" /></Button></div>
       {rows.length === 0 ? (
         <EmptyState title="কোনো ক্যাটেগরি নেই" description="নতুন ক্যাটেগরি যোগ করুন।" />
       ) : (
@@ -86,22 +88,22 @@ export function CategoryReorder({ rows }: { rows: Row[] }) {
           className="rounded-card border border-line p-2"
         >
           <ul>{childrenOf().map((r) => renderNode(r, 0))}</ul>
-          <p className="p-3 text-xs text-muted">টানা করে অন্য ক্যাটেগরির ওপর ছেড়ে দিলে সেটি তার শিশু হবে। খালি জায়গায় ছেড়ে দিলে শীর্ষ স্তরে ফিরবে।</p>
+          <p className="p-3 text-xs text-muted"><T k="টানা করে অন্য ক্যাটেগরির ওপর ছেড়ে দিলে সেটি তার শিশু হবে। খালি জায়গায় ছেড়ে দিলে শীর্ষ স্তরে ফিরবে।" /></p>
         </div>
       )}
 
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="নতুন ক্যাটেগরি"
-        footer={<><Button variant="outline" onClick={() => setCreateOpen(false)}>বাতিল</Button><Button form="category-form" type="submit" disabled={pending}>তৈরি করুন</Button></>}>
+        footer={<><Button variant="outline" onClick={() => setCreateOpen(false)}><T k="বাতিল" /></Button><Button form="category-form" type="submit" disabled={pending}><T k="তৈরি করুন" /></Button></>}>
         <form id="category-form" onSubmit={onCreate} noValidate className="space-y-4">
           <Field label="নাম" error={errors.name?.message}><Input {...register("name")} /></Field>
           <Field label="স্লাগ" error={errors.slug?.message}><Input {...register("slug")} placeholder="new-arrivals" /></Field>
           <Field label="প্যারেন্ট" hint="খালি রাখলে শীর্ষ স্তরে যাবে">
-            <Select {...register("parentId")}><option value="">শীর্ষ স্তর</option>{rows.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
+            <Select {...register("parentId")}><option value=""><T k="শীর্ষ স্তর" /></option>{rows.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
           </Field>
         </form>
       </Modal>
 
-      <ConfirmDialog open={toDelete !== null} title="ক্যাটেগরি মুছে ফেলবেন?" description={`${toDelete?.name ?? ""} মুছে ফেলা হবে।`}
+      <ConfirmDialog open={toDelete !== null} title="ক্যাটেগরি মুছে ফেলবেন?" description={<>{toDelete?.name} <T k="মুছে ফেলা হবে।" /></>}
         confirmLabel="মুছে ফেলুন" pending={pending} onConfirm={() => { if (toDelete) run(async () => { await deleteCategoryAction(toDelete.id); setToDelete(null); }, "ক্যাটেগরি মুছে ফেলা হয়েছে"); }} onClose={() => setToDelete(null)} />
     </div>
   );

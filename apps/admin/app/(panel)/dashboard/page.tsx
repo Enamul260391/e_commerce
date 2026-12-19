@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import Link from "next/link";
 import { getDashboardStats, getLowStock, getSalesByDay, getTopProducts, listOrders } from "@repo/api-client";
 import { formatBDT, formatDate, statusLabel } from "@repo/api-client";
@@ -14,7 +15,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">ড্যাশবোর্ড</h1>
+      <h1 className="text-2xl font-bold"><T k="ড্যাশবোর্ড" /></h1>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
         <KpiCard label="মোট বিক্রয়" value={formatBDT(stats.sales)} hint="বাতিল বাদে" />
@@ -25,13 +26,13 @@ export default async function DashboardPage() {
       </div>
 
       <section className="rounded-card border border-line p-5">
-        <h2 className="mb-4 font-semibold">গত ১৪ দিনের বিক্রয়</h2>
+        <h2 className="mb-4 font-semibold"><T k="গত ১৪ দিনের বিক্রয়" /></h2>
         <SalesChart data={sales} />
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="rounded-card border border-line p-5">
-          <h2 className="mb-3 font-semibold">সর্বাধিক বিক্রিত</h2>
+          <h2 className="mb-3 font-semibold"><T k="সর্বাধিক বিক্রিত" /></h2>
           {top.length === 0 ? <EmptyState title="এখনো বিক্রয় নেই" /> : (
             <ol className="space-y-2 text-sm">
               {top.map((r, i) => (
@@ -45,8 +46,8 @@ export default async function DashboardPage() {
         </section>
 
         <section className="rounded-card border border-line p-5">
-          <h2 className="mb-3 font-semibold">কম স্টক</h2>
-          {low.length === 0 ? <p className="text-sm text-muted">সব পণ্যের স্টক ভালো আছে।</p> : (
+          <h2 className="mb-3 font-semibold"><T k="কম স্টক" /></h2>
+          {low.length === 0 ? <p className="text-sm text-muted"><T k="সব পণ্যের স্টক ভালো আছে।" /></p> : (
             <ul className="space-y-2 text-sm">
               {low.map((p) => (
                 <li key={p.id} className="flex justify-between gap-3">
@@ -59,13 +60,13 @@ export default async function DashboardPage() {
         </section>
 
         <section className="rounded-card border border-line p-5">
-          <h2 className="mb-3 font-semibold">সাম্প্রতিক অর্ডার</h2>
+          <h2 className="mb-3 font-semibold"><T k="সাম্প্রতিক অর্ডার" /></h2>
           {recent.length === 0 ? <EmptyState title="কোনো অর্ডার নেই" /> : (
             <ul className="space-y-2 text-sm">
               {recent.slice(0, 6).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3">
                   <span><Link href={`/orders/${o.id}`} className="hover:underline">{o.id}</Link><span className="block text-xs text-muted">{formatDate(o.createdAt)}</span></span>
-                  <Badge>{statusLabel[o.status]}</Badge>
+                  <Badge><T k={statusLabel[o.status]} /></Badge>
                 </li>
               ))}
             </ul>

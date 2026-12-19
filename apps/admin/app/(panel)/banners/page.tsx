@@ -3,7 +3,7 @@ import { Tabs } from "@repo/ui";
 import { assertAccess } from "@/lib/session";
 import { BannersPanel } from "@/components/banners-panel";
 import { CmsPanel } from "@/components/cms-panel";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@repo/ui";
 
 export default async function BannersPage() {
   await assertAccess("/banners");

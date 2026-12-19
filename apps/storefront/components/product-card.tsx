@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import Link from "next/link";
 import Image from "next/image";
 import { Star } from "lucide-react";
@@ -13,7 +14,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-square bg-line/40">
         <Image src={product.images[0]} alt={product.name} fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover transition group-hover:scale-105 motion-reduce:transform-none" />
         {discount > 0 && <span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-0.5 text-xs font-semibold text-brand-fg">-{discount}%</span>}
-        {!product.inStock && <span className="absolute inset-0 grid place-items-center bg-surface/70 text-sm font-medium">স্টক শেষ</span>}
+        {!product.inStock && <span className="absolute inset-0 grid place-items-center bg-surface/70 text-sm font-medium"><T k="স্টক শেষ" /></span>}
       </div>
       <div className="space-y-1 p-3">
         <p className="text-xs text-muted">{product.brand}</p>

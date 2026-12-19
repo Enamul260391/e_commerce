@@ -1,4 +1,7 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { T } from "@repo/ui";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,11 +27,12 @@ type Values = z.infer<typeof schema>;
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const { toast } = useToast();
+  const t = useTranslations();
   const [sent, setSent] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
 
   const onSubmit = handleSubmit(() => {
-    if (mode === "forgot") { setSent(true); toast("রিসেট লিংক পাঠানো হয়েছে"); return; }
+    if (mode === "forgot") { setSent(true); toast(t("রিসেট লিংক পাঠানো হয়েছে")); return; }
     toast(mode === "login" ? "স্বাগতম!" : "অ্যাকাউন্ট তৈরি হয়েছে");
     router.push("/account"); // mock auth: backend will verify credentials later
   });
@@ -37,7 +41,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     <div className="mx-auto max-w-sm space-y-6 py-8">
       <h1 className="text-2xl font-bold">{TITLES[mode]}</h1>
       {sent ? (
-        <p role="status" className="text-sm text-success">আপনার ইমেইলে রিসেট লিংক পাঠানো হয়েছে।</p>
+        <p role="status" className="text-sm text-success"><T k="আপনার ইমেইলে রিসেট লিংক পাঠানো হয়েছে।" /></p>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           {mode === "register" && (
@@ -53,9 +57,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </form>
       )}
       <div className="flex justify-between text-sm text-muted">
-        {mode === "login" && <><Link href="/forgot-password" className="hover:text-ink">পাসওয়ার্ড ভুলে গেছেন?</Link><Link href="/register" className="hover:text-ink">নতুন অ্যাকাউন্ট</Link></>}
-        {mode === "register" && <Link href="/login" className="hover:text-ink">আগে থেকেই অ্যাকাউন্ট আছে?</Link>}
-        {mode === "forgot" && <Link href="/login" className="hover:text-ink">লগইনে ফিরুন</Link>}
+        {mode === "login" && <><Link href="/forgot-password" className="hover:text-ink"><T k="পাসওয়ার্ড ভুলে গেছেন?" /></Link><Link href="/register" className="hover:text-ink"><T k="নতুন অ্যাকাউন্ট" /></Link></>}
+        {mode === "register" && <Link href="/login" className="hover:text-ink"><T k="আগে থেকেই অ্যাকাউন্ট আছে?" /></Link>}
+        {mode === "forgot" && <Link href="/login" className="hover:text-ink"><T k="লগইনে ফিরুন" /></Link>}
       </div>
     </div>
   );

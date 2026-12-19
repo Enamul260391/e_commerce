@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,7 +8,7 @@ import { z } from "zod";
 import { addTenant, changeTenantPlan, flipTenant } from "@/app/actions";
 import type { Tenant, TenantPlan } from "@repo/types";
 import { Badge, Button, ConfirmDialog, EmptyState, Input, Modal, Select, useToast } from "@repo/ui";
-import { Field } from "@/components/field";
+import { Field } from "@repo/ui";
 
 const PLANS: TenantPlan[] = ["Starter", "Pro", "Business"];
 const schema = z.object({
@@ -42,7 +44,7 @@ export function TenantsAdmin({ tenants }: { tenants: Tenant[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end"><Button onClick={() => setOpen(true)}>নতুন tenant</Button></div>
+      <div className="flex justify-end"><Button onClick={() => setOpen(true)}><T k="নতুন tenant" /></Button></div>
 
       {tenants.length === 0 ? (
         <EmptyState title="কোনো tenant নেই" description="নতুন tenant তৈরি করে প্ল্যাটফর্মে যোগ করুন।" />
@@ -50,7 +52,7 @@ export function TenantsAdmin({ tenants }: { tenants: Tenant[] }) {
         <div className="overflow-x-auto rounded-card border border-line">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="bg-line/30 text-xs text-muted">
-              <tr><th scope="col" className="p-3">নাম</th><th scope="col" className="p-3">ডোমেইন</th><th scope="col" className="p-3">প্ল্যান</th><th scope="col" className="p-3">অবস্থা</th><th scope="col" className="p-3 text-right"><span className="sr-only">কাজ</span></th></tr>
+              <tr><th scope="col" className="p-3"><T k="নাম" /></th><th scope="col" className="p-3"><T k="ডোমেইন" /></th><th scope="col" className="p-3"><T k="প্ল্যান" /></th><th scope="col" className="p-3"><T k="অবস্থা" /></th><th scope="col" className="p-3 text-right"><span className="sr-only"><T k="কাজ" /></span></th></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {tenants.map((t) => (
@@ -71,7 +73,7 @@ export function TenantsAdmin({ tenants }: { tenants: Tenant[] }) {
                   <td className="p-3"><Badge tone={t.status === "active" ? "success" : "danger"}>{t.status === "active" ? "সক্রিয়" : "স্থগিত"}</Badge></td>
                   <td className="p-3 text-right">
                     <button type="button" disabled={pending} onClick={() => setToFlip(t)} className={t.status === "active" ? "text-red-600 hover:underline" : "text-brand hover:underline"}>
-                      {t.status === "active" ? "স্থগিত করুন" : "সক্রিয় করুন"}
+                      <T k={t.status === "active" ? "স্থগিত করুন" : "সক্রিয় করুন"} />
                     </button>
                   </td>
                 </tr>
@@ -85,7 +87,7 @@ export function TenantsAdmin({ tenants }: { tenants: Tenant[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title="নতুন tenant"
-        footer={<><Button variant="outline" onClick={() => setOpen(false)}>বাতিল</Button><Button form="tenant-form" type="submit" disabled={pending}>তৈরি করুন</Button></>}
+        footer={<><Button variant="outline" onClick={() => setOpen(false)}><T k="বাতিল" /></Button><Button form="tenant-form" type="submit" disabled={pending}><T k="তৈরি করুন" /></Button></>}
       >
         <form id="tenant-form" onSubmit={onSubmit} noValidate className="space-y-4">
           <Field label="দোকানের নাম" error={errors.name?.message}><Input {...register("name")} /></Field>
@@ -97,7 +99,7 @@ export function TenantsAdmin({ tenants }: { tenants: Tenant[] }) {
       <ConfirmDialog
         open={toFlip !== null}
         title={toFlip?.status === "active" ? "tenant স্থগিত করবেন?" : "tenant আবার চালু করবেন?"}
-        description={`${toFlip?.name ?? ""} ${toFlip?.status === "active" ? "এর স্টোরফ্রন্ট বন্ধ হয়ে যাবে।" : "এর স্টোরফ্রন্ট আবার খোলা হবে।"}`}
+        description={<>{toFlip?.name} <T k={toFlip?.status === "active" ? "এর স্টোরফ্রন্ট বন্ধ হয়ে যাবে।" : "এর স্টোরফ্রন্ট আবার খোলা হবে।"} /></>}
         confirmLabel={toFlip?.status === "active" ? "স্থগিত করুন" : "সক্রিয় করুন"}
         pending={pending}
         onConfirm={confirmFlip}

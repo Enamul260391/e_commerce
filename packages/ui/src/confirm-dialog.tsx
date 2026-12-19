@@ -1,6 +1,10 @@
 "use client";
+import type { ReactNode } from "react";
 import { Button } from "./button";
 import { Modal } from "./modal";
+import { T } from "./t";
+
+const tr = (value: ReactNode) => (typeof value === "string" ? <T k={value} /> : value);
 
 export function ConfirmDialog({
   open,
@@ -13,10 +17,10 @@ export function ConfirmDialog({
   onClose,
 }: {
   open: boolean;
-  title: string;
-  description?: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  confirmLabel?: ReactNode;
+  cancelLabel?: ReactNode;
   pending?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -25,15 +29,15 @@ export function ConfirmDialog({
     <Modal
       open={open}
       onClose={onClose}
-      title={title}
+      title={typeof title === "string" ? title : String(title)}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={pending}>{cancelLabel}</Button>
-          <Button variant="danger" onClick={onConfirm} disabled={pending}>{confirmLabel}</Button>
+          <Button variant="outline" onClick={onClose} disabled={pending}>{tr(cancelLabel)}</Button>
+          <Button variant="danger" onClick={onConfirm} disabled={pending}>{tr(confirmLabel)}</Button>
         </>
       }
     >
-      {description && <p className="text-muted">{description}</p>}
+      {description && <p className="text-muted">{tr(description)}</p>}
     </Modal>
   );
 }

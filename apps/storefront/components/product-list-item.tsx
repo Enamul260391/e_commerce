@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
@@ -18,7 +19,7 @@ export function ProductListItem({ product }: { product: Product }) {
         </div>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <p className="font-bold text-brand">{formatBDT(product.price.amount)}</p>
-          <Link href={`/products/${product.slug}`} className="rounded-full border border-line px-3 py-1 text-xs font-medium hover:border-brand">বিবরণ</Link>
+          <Link href={`/products/${product.slug}`} className="rounded-full border border-line px-3 py-1 text-xs font-medium hover:border-brand"><T k="বিবরণ" /></Link>
         </div>
       </div>
     </article>

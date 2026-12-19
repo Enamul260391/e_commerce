@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import type { OrderStatus } from "@repo/types";
 
 const steps: { key: OrderStatus; label: string }[] = [
@@ -9,7 +10,7 @@ const steps: { key: OrderStatus; label: string }[] = [
 ];
 
 export function OrderTimeline({ status }: { status: OrderStatus }) {
-  if (status === "cancelled") return <p className="text-sm text-red-600">এই অর্ডারটি বাতিল হয়েছে।</p>;
+  if (status === "cancelled") return <p className="text-sm text-red-600"><T k="এই অর্ডারটি বাতিল হয়েছে।" /></p>;
   const current = steps.findIndex((s) => s.key === status);
   return (
     <ol className="space-y-4" aria-label="অর্ডারের অবস্থা">

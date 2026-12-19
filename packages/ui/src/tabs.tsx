@@ -2,6 +2,7 @@
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./lib/cn";
+import { T } from "./t";
 
 // shadcn/ui-style Radix tabs: arrow-key navigation, roving tabindex and aria links.
 export const TabsRoot = TabsPrimitive.Root;
@@ -26,7 +27,7 @@ export function Tabs({ tabs }: { tabs: { id: string; label: string; content: Rea
   return (
     <TabsRoot defaultValue={tabs[0]?.id}>
       <TabsList role="tablist">
-        {tabs.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
+        {tabs.map((t) => <TabsTrigger key={t.id} value={t.id}>{typeof t.label === "string" ? <T k={t.label} /> : t.label}</TabsTrigger>)}
       </TabsList>
       {tabs.map((t) => <TabsContent key={t.id} value={t.id}>{t.content}</TabsContent>)}
     </TabsRoot>

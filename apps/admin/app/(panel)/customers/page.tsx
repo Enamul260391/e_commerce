@@ -1,7 +1,7 @@
 import { listCustomers } from "@repo/api-client";
 import { assertAccess } from "@/lib/session";
 import { CustomersTable } from "@/components/customers-table";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@repo/ui";
 
 export default async function CustomersPage() {
   await assertAccess("/customers");

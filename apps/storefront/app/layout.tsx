@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { NextIntlClientProvider } from "next-intl";
@@ -31,9 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AppProviders tenant={tenant}>
-            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface focus:px-4 focus:py-2">
-              মূল কনটেন্টে যান
-            </a>
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface focus:px-4 focus:py-2"><T k="মূল কনটেন্টে যান" /></a>
             <Header />
             <main id="main" className="mx-auto max-w-7xl px-4 py-8 pb-28 md:pb-8">{children}</main>
             <Footer />

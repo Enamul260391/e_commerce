@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
@@ -31,7 +32,7 @@ export default async function HomePage() {
           {categories.map((c) => (
             <Link key={c.id} href={`/category/${c.slug}`} className="group relative aspect-[4/3] overflow-hidden rounded-card">
               <Image src={c.image} alt="" fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover transition duration-base group-hover:scale-105 motion-reduce:transform-none" />
-              <span className="absolute inset-0 grid place-items-center bg-black/35 p-2 text-center font-semibold text-white">{c.name}</span>
+              <span className="absolute inset-0 grid place-items-center bg-black/35 p-2 text-center font-semibold text-white"><T k={c.name} /></span>
             </Link>
           ))}
         </div>
@@ -68,7 +69,7 @@ export default async function HomePage() {
 
       <section aria-labelledby="newsletter-heading" className="rounded-card bg-line/30 p-6 md:p-10">
         <h2 id="newsletter-heading" className="text-xl font-semibold">{t("নিউজলেটার")}</h2>
-        <p className="mt-1 text-sm text-muted">অফার ও নতুন পণ্যের খবর আগে পান।</p>
+        <p className="mt-1 text-sm text-muted"><T k="অফার ও নতুন পণ্যের খবর আগে পান।" /></p>
         <NewsletterForm />
       </section>
     </div>

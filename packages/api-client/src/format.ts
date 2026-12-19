@@ -12,5 +12,5 @@ export const statusLabel: Record<OrderStatus, string> = {
   packed: "প্যাক হয়েছে",
   shipped: "পথে আছে",
   delivered: "পৌঁছেছে",
-  cancelled: "বাতিল",
+  cancelled: "বাতিল হয়েছে",
 };

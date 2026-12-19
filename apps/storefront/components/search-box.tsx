@@ -1,4 +1,7 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { T } from "@repo/ui";
+
 import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,6 +15,7 @@ const KEY = "recent-searches";
 export function SearchBox({ initialQuery = "" }: { initialQuery?: string }) {
   const router = useRouter();
   const { toast } = useToast();
+  const t = useTranslations();
   const [q, setQ] = useState(initialQuery);
   const [debounced, setDebounced] = useState(initialQuery);
   const [open, setOpen] = useState(false);
@@ -42,15 +46,15 @@ export function SearchBox({ initialQuery = "" }: { initialQuery?: string }) {
     router.push(`/search?q=${encodeURIComponent(term)}`);
   }
 
-  const clearRecent = () => { localStorage.removeItem(KEY); setRecent([]); toast("সাম্প্রতিক সার্চ মুছে ফেলা হয়েছে"); };
+  const clearRecent = () => { localStorage.removeItem(KEY); setRecent([]); toast(t("সাম্প্রতিক সার্চ মুছে ফেলা হয়েছে")); };
 
   return (
     <div className="relative max-w-xl">
       <form onSubmit={submit} role="search" className="flex gap-2">
-        <label htmlFor="site-search" className="sr-only">পণ্য খুঁজুন</label>
+        <label htmlFor="site-search" className="sr-only"><T k="পণ্য খুঁজুন" /></label>
         <Input id="site-search" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="পণ্যের নাম, ব্র্যান্ড বা ধরন লিখুন" autoComplete="off" />
-        <Button type="submit">খুঁজুন</Button>
+        <Button type="submit"><T k="খুঁজুন" /></Button>
       </form>
 
       {open && (q.trim() ? suggest.length > 0 : recent.length > 0) && (
@@ -70,8 +74,8 @@ export function SearchBox({ initialQuery = "" }: { initialQuery?: string }) {
           ) : (
             <div>
               <div className="flex items-center justify-between px-4 pt-3">
-                <p className="text-xs text-muted">সাম্প্রতিক সার্চ</p>
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={clearRecent} className="text-xs text-danger hover:underline">মুছুন</button>
+                <p className="text-xs text-muted"><T k="সাম্প্রতিক সার্চ" /></p>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={clearRecent} className="text-xs text-danger hover:underline"><T k="মুছুন" /></button>
               </div>
               <ul>
                 {recent.map((r) => (

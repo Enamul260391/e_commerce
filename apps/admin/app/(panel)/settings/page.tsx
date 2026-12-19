@@ -2,7 +2,7 @@ import { getStoreSettings } from "@repo/api-client";
 import { Tabs } from "@repo/ui";
 import { assertAccess } from "@/lib/session";
 import { DomainForm, PaymentForm, ShippingForm, StoreInfoForm, ThemeForm } from "@/components/settings-forms";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@repo/ui";
 
 export default async function SettingsPage() {
   await assertAccess("/settings");

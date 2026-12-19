@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,7 +53,7 @@ export function AccountPanel({ customer }: { customer: Customer }) {
   return (
     <div className="space-y-10">
       <section>
-        <h2 className="mb-4 text-lg font-semibold">প্রোফাইল</h2>
+        <h2 className="mb-4 text-lg font-semibold"><T k="প্রোফাইল" /></h2>
         <form
           onSubmit={profileForm.handleSubmit((v) => run(() => saveProfile(v), "প্রোফাইল আপডেট হয়েছে"))}
           noValidate
@@ -68,17 +70,17 @@ export function AccountPanel({ customer }: { customer: Customer }) {
               <Input type="email" {...profileForm.register("email")} />
             </Field>
           </div>
-          <Button type="submit" disabled={pending} className="w-fit">সংরক্ষণ</Button>
+          <Button type="submit" disabled={pending} className="w-fit"><T k="সংরক্ষণ" /></Button>
         </form>
       </section>
 
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">ঠিকানা বই</h2>
-          <Button variant="outline" onClick={() => openAddress()}><Plus size={16} /> নতুন ঠিকানা</Button>
+          <h2 className="text-lg font-semibold"><T k="ঠিকানা বই" /></h2>
+          <Button variant="outline" onClick={() => openAddress()}><Plus size={16} /><T k="নতুন ঠিকানা" /></Button>
         </div>
         {customer.addresses.length === 0 ? (
-          <p className="rounded-card border border-dashed border-line p-8 text-center text-sm text-muted">কোনো ঠিকানা নেই।</p>
+          <p className="rounded-card border border-dashed border-line p-8 text-center text-sm text-muted"><T k="কোনো ঠিকানা নেই।" /></p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {customer.addresses.map((a, i) => (
@@ -87,8 +89,8 @@ export function AccountPanel({ customer }: { customer: Customer }) {
                 <p className="text-muted">{a.line}, {a.area}, {a.city}</p>
                 <p className="text-muted">{a.phone}</p>
                 <div className="mt-3 flex gap-4">
-                  <button type="button" onClick={() => openAddress(i)} className="flex items-center gap-1 text-brand hover:underline"><Pencil size={14} /> সম্পাদনা</button>
-                  <button type="button" onClick={() => setToDelete(i)} className="flex items-center gap-1 text-danger hover:underline"><Trash2 size={14} /> মুছুন</button>
+                  <button type="button" onClick={() => openAddress(i)} className="flex items-center gap-1 text-brand hover:underline"><Pencil size={14} /><T k="সম্পাদনা" /></button>
+                  <button type="button" onClick={() => setToDelete(i)} className="flex items-center gap-1 text-danger hover:underline"><Trash2 size={14} /><T k="মুছুন" /></button>
                 </div>
               </li>
             ))}
@@ -100,7 +102,7 @@ export function AccountPanel({ customer }: { customer: Customer }) {
         open={addressOpen}
         onClose={() => setAddressOpen(false)}
         title={editingIndex === null ? "নতুন ঠিকানা" : "ঠিকানা সম্পাদনা"}
-        footer={<><Button variant="outline" onClick={() => setAddressOpen(false)}>বাতিল</Button><Button form="address-form" type="submit" disabled={pending}>সংরক্ষণ</Button></>}
+        footer={<><Button variant="outline" onClick={() => setAddressOpen(false)}><T k="বাতিল" /></Button><Button form="address-form" type="submit" disabled={pending}><T k="সংরক্ষণ" /></Button></>}
       >
         <form id="address-form" onSubmit={addressForm.handleSubmit((v) => run(async () => {
           await saveAddress(v, editingIndex ?? undefined);

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -7,7 +9,7 @@ import { z } from "zod";
 import { updateDomain, updatePayments, updateShipping, updateStoreInfo, updateTheme } from "@/app/actions";
 import type { PaymentMethod, StoreSettings } from "@repo/types";
 import { Button, Input, Select, useToast } from "@repo/ui";
-import { Field } from "@/components/field";
+import { Field } from "@repo/ui";
 
 function useActionFeedback() {
   const { toast } = useToast();
@@ -38,8 +40,8 @@ export function StoreInfoForm({ value }: { value: StoreSettings["store"] }) {
       <Field label="হটলাইন" error={errors.phone?.message}><Input {...register("phone")} /></Field>
       <Field label="সাপোর্ট ইমেইল" error={errors.email?.message}><Input type="email" {...register("email")} /></Field>
       <Field label="ঠিকানা" error={errors.address?.message}><Input {...register("address")} /></Field>
-      <Field label="ডিফল্ট ভাষা"><Select {...register("locale")}><option value="bn">বাংলা</option><option value="en">English</option></Select></Field>
-      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
+      <Field label="ডিফল্ট ভাষা"><Select {...register("locale")}><option value="bn"><T k="বাংলা" /></option><option value="en">English</option></Select></Field>
+      <Button type="submit" disabled={pending}><T k="সংরক্ষণ" /></Button>
     </form>
   );
 }
@@ -58,7 +60,7 @@ export function DomainForm({ value }: { value: StoreSettings["domain"] }) {
     <form onSubmit={handleSubmit((v) => run(() => updateDomain(v), "ডোমেইন সংরক্ষিত"))} noValidate className="max-w-xl space-y-4">
       <Field label="প্ল্যাটফর্ম সাবডোমেইন" error={errors.primary?.message}><Input {...register("primary")} /></Field>
       <Field label="কাস্টম ডোমেইন" hint="DNS CNAME সেট করার পর এখানে লিখুন। খালি রাখলে সাবডোমেইন ব্যবহার হবে।" error={errors.custom?.message}><Input {...register("custom")} placeholder="shop.example.com" /></Field>
-      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
+      <Button type="submit" disabled={pending}><T k="সংরক্ষণ" /></Button>
     </form>
   );
 }
@@ -95,7 +97,7 @@ export function ThemeForm({ value }: { value: StoreSettings["theme"] }) {
       </Field>
       <Field label="ব্র্যান্ড টেক্সট রং (R G B)" error={errors.brandFg?.message}><Input {...register("brandFg")} /></Field>
       <Field label="ফন্ট"><Select {...register("font")}><option value="noto-bengali">Noto Sans Bengali</option><option value="inter">Inter</option></Select></Field>
-      <Button type="submit" disabled={pending}>থিম সংরক্ষণ</Button>
+      <Button type="submit" disabled={pending}><T k="থিম সংরক্ষণ" /></Button>
     </form>
   );
 }
@@ -130,8 +132,8 @@ export function ShippingForm({ value }: { value: StoreSettings["shipping"] }) {
       <Field label="ফ্রি শিপিং থ্রেশহোল্ড (৳)" error={errors.freeShippingThreshold?.message}><Input inputMode="numeric" {...register("freeShippingThreshold")} /></Field>
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-medium">ডেলিভারি জোন</h3>
-          <Button type="button" variant="outline" onClick={() => append({ id: `z_${Date.now()}`, name: "", fee: "0", codAvailable: true })}>জোন যোগ করুন</Button>
+          <h3 className="font-medium"><T k="ডেলিভারি জোন" /></h3>
+          <Button type="button" variant="outline" onClick={() => append({ id: `z_${Date.now()}`, name: "", fee: "0", codAvailable: true })}><T k="জোন যোগ করুন" /></Button>
         </div>
         {fields.map((field, i) => (
           <div key={field.id} className="grid grid-cols-1 gap-3 rounded-card border border-line p-4 sm:grid-cols-4">
@@ -142,7 +144,7 @@ export function ShippingForm({ value }: { value: StoreSettings["shipping"] }) {
           </div>
         ))}
       </div>
-      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
+      <Button type="submit" disabled={pending}><T k="সংরক্ষণ" /></Button>
     </form>
   );
 }
@@ -166,7 +168,7 @@ export function PaymentForm({ value }: { value: StoreSettings["payments"] }) {
           <input type="checkbox" {...register(m.key)} className="h-5 w-5 accent-brand" aria-label={`${m.label} সক্রিয়`} />
         </label>
       ))}
-      <Button type="submit" disabled={pending}>সংরক্ষণ</Button>
+      <Button type="submit" disabled={pending}><T k="সংরক্ষণ" /></Button>
     </form>
   );
 }

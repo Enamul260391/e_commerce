@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import { notFound } from "next/navigation";
 import { getAnyProduct, listCategories } from "@repo/api-client";
 import { assertAccess } from "@/lib/session";
@@ -10,7 +11,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!p) notFound();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">পণ্য সম্পাদনা</h1>
+      <h1 className="text-2xl font-bold"><T k="পণ্য সম্পাদনা" /></h1>
       <ProductForm
         id={p.id}
         categories={categories}

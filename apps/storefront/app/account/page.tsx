@@ -1,3 +1,4 @@
+import { T } from "@repo/ui";
 import Link from "next/link";
 import { getCurrentCustomer, getOrdersForCustomer, formatBDT, formatDate, statusLabel, orderTotal } from "@repo/api-client";
 import { Badge, EmptyState } from "@repo/ui";
@@ -16,8 +17,8 @@ export default async function AccountPage() {
           <p className="text-muted">{customer.phone}</p>
         </div>
         <div className="space-y-2">
-          <Link href="/account/wishlist" className="block text-brand hover:underline">আমার উইশলিস্ট</Link>
-          <Link href="/login" className="block text-muted hover:text-ink">লগআউট</Link>
+          <Link href="/account/wishlist" className="block text-brand hover:underline"><T k="আমার উইশলিস্ট" /></Link>
+          <Link href="/login" className="block text-muted hover:text-ink"><T k="লগআউট" /></Link>
         </div>
       </aside>
 
@@ -25,9 +26,9 @@ export default async function AccountPage() {
         <AccountPanel customer={customer} />
 
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold">আমার অর্ডার</h1>
+          <h1 className="text-2xl font-bold"><T k="আমার অর্ডার" /></h1>
           {orders.length === 0 ? (
-            <EmptyState title="এখনো কোনো অর্ডার নেই" action={<Link href="/" className="font-semibold text-brand">কেনাকাটা শুরু করুন</Link>} />
+            <EmptyState title="এখনো কোনো অর্ডার নেই" action={<Link href="/" className="font-semibold text-brand"><T k="কেনাকাটা শুরু করুন" /></Link>} />
           ) : (
             <ul className="divide-y divide-line rounded-card border border-line">
               {orders.map((o) => (
@@ -39,7 +40,7 @@ export default async function AccountPage() {
                     </div>
                     <div className="text-right">
                       <p className="font-semibold">{formatBDT(orderTotal(o))}</p>
-                      <Badge>{statusLabel[o.status]}</Badge>
+                      <Badge><T k={statusLabel[o.status]} /></Badge>
                     </div>
                   </Link>
                 </li>

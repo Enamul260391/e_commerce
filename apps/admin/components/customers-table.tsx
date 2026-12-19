@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { EmptyState, Input, Select } from "@repo/ui";
@@ -30,9 +32,9 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
           className="sm:max-w-xs"
         />
         <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="সাজান" className="sm:w-52">
-          <option value="spent">সবচেয়ে বেশি ব্যয়</option>
-          <option value="orders">সবচেয়ে বেশি অর্ডার</option>
-          <option value="name">নাম অনুসারে</option>
+          <option value="spent"><T k="সবচেয়ে বেশি ব্যয়" /></option>
+          <option value="orders"><T k="সবচেয়ে বেশি অর্ডার" /></option>
+          <option value="name"><T k="নাম অনুসারে" /></option>
         </Select>
         <p className="text-sm text-muted sm:ml-auto">{visible.length} জন গ্রাহক</p>
       </div>
@@ -44,11 +46,11 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-line/30 text-xs text-muted">
               <tr>
-                <th scope="col" className="p-3">নাম</th>
-                <th scope="col" className="p-3">যোগাযোগ</th>
-                <th scope="col" className="p-3 text-right">অর্ডার</th>
-                <th scope="col" className="p-3 text-right">মোট ব্যয়</th>
-                <th scope="col" className="p-3 text-right"><span className="sr-only">বিবরণ</span></th>
+                <th scope="col" className="p-3"><T k="নাম" /></th>
+                <th scope="col" className="p-3"><T k="যোগাযোগ" /></th>
+                <th scope="col" className="p-3 text-right"><T k="অর্ডার" /></th>
+                <th scope="col" className="p-3 text-right"><T k="মোট ব্যয়" /></th>
+                <th scope="col" className="p-3 text-right"><span className="sr-only"><T k="বিবরণ" /></span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -59,7 +61,7 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
                   <td className="p-3 text-right">{c.orderCount}</td>
                   <td className="p-3 text-right font-semibold">{formatBDT(c.totalSpent)}</td>
                   <td className="p-3 text-right">
-                    <Link href={`/customers/${c.id}`} className="text-sm text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">বিবরণ</Link>
+                    <Link href={`/customers/${c.id}`} className="text-sm text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><T k="বিবরণ" /></Link>
                   </td>
                 </tr>
               ))}

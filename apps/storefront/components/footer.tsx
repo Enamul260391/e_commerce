@@ -22,7 +22,7 @@ export async function Footer() {
           <p className="mt-1 text-sm text-muted">{t("অফার ও নতুন পণ্যের খবর আগে পান।")}</p>
           <NewsletterForm />
         </div>
-        <nav aria-label="ফুটার লিংক" className="grid grid-cols-2 gap-2 text-sm md:col-span-2">
+        <nav aria-label={t("ফুটার লিংক")} className="grid grid-cols-2 gap-2 text-sm md:col-span-2">
           {links.map(([href, label]) => (
             <Link key={href} href={href} className="text-muted hover:text-ink hover:underline">{t(label)}</Link>
           ))}

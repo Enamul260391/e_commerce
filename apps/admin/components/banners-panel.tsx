@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@repo/ui";
+
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,7 +8,7 @@ import { z } from "zod";
 import { flipBannerAction, moveBannerAction, removeBannerAction, saveBannerAction } from "@/app/actions";
 import type { Banner } from "@repo/types";
 import { Badge, Button, ConfirmDialog, EmptyState, Input, Modal, Select, useToast } from "@repo/ui";
-import { Field } from "@/components/field";
+import { Field } from "@repo/ui";
 
 const schema = z.object({
   title: z.string().min(2, "শিরোনাম লিখুন"),
@@ -54,7 +56,7 @@ export function BannersPanel({ banners }: { banners: Banner[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end"><Button onClick={() => open()}>নতুন ব্যানার</Button></div>
+      <div className="flex justify-end"><Button onClick={() => open()}><T k="নতুন ব্যানার" /></Button></div>
       {banners.length === 0 ? (
         <EmptyState title="কোনো ব্যানার নেই" description="হোম পেজে দেখাতে নতুন ব্যানার যোগ করুন।" />
       ) : (
@@ -62,8 +64,8 @@ export function BannersPanel({ banners }: { banners: Banner[] }) {
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-line/30 text-xs text-muted">
               <tr>
-                <th scope="col" className="p-3">ব্যানার</th><th scope="col" className="p-3">অবস্থান</th><th scope="col" className="p-3">অবস্থা</th>
-                <th scope="col" className="p-3 text-right">ক্রম</th><th scope="col" className="p-3 text-right"><span className="sr-only">কাজ</span></th>
+                <th scope="col" className="p-3"><T k="ব্যানার" /></th><th scope="col" className="p-3"><T k="অবস্থান" /></th><th scope="col" className="p-3"><T k="অবস্থা" /></th>
+                <th scope="col" className="p-3 text-right"><T k="ক্রম" /></th><th scope="col" className="p-3 text-right"><span className="sr-only"><T k="কাজ" /></span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -77,11 +79,11 @@ export function BannersPanel({ banners }: { banners: Banner[] }) {
                     <button type="button" aria-label={`${b.title} নিচে সরান`} disabled={pending} onClick={() => run(() => moveBannerAction(b.id, 1), "ক্রম বদলেছে")} className="px-2 text-brand disabled:opacity-50">↓</button>
                   </td>
                   <td className="p-3 text-right whitespace-nowrap">
-                    <button type="button" disabled={pending} onClick={() => run(() => flipBannerAction(b.id), "অবস্থা বদলেছে")} className="text-brand hover:underline">{b.active ? "বন্ধ করুন" : "চালু করুন"}</button>
+                    <button type="button" disabled={pending} onClick={() => run(() => flipBannerAction(b.id), "অবস্থা বদলেছে")} className="text-brand hover:underline"><T k={b.active ? "বন্ধ করুন" : "চালু করুন"} /></button>
                     <span className="mx-2 text-line">|</span>
-                    <button type="button" onClick={() => open(b)} className="text-brand hover:underline">সম্পাদনা</button>
+                    <button type="button" onClick={() => open(b)} className="text-brand hover:underline"><T k="সম্পাদনা" /></button>
                     <span className="mx-2 text-line">|</span>
-                    <button type="button" onClick={() => setToDelete(b)} className="text-red-600 hover:underline">মুছুন</button>
+                    <button type="button" onClick={() => setToDelete(b)} className="text-red-600 hover:underline"><T k="মুছুন" /></button>
                   </td>
                 </tr>
               ))}
@@ -94,7 +96,7 @@ export function BannersPanel({ banners }: { banners: Banner[] }) {
         open={editing !== null}
         onClose={() => setEditing(null)}
         title={editing && editing !== "new" ? "ব্যানার সম্পাদনা" : "নতুন ব্যানার"}
-        footer={<><Button variant="outline" onClick={() => setEditing(null)}>বাতিল</Button><Button form="banner-form" type="submit" disabled={pending}>সংরক্ষণ</Button></>}
+        footer={<><Button variant="outline" onClick={() => setEditing(null)}><T k="বাতিল" /></Button><Button form="banner-form" type="submit" disabled={pending}><T k="সংরক্ষণ" /></Button></>}
       >
         <form id="banner-form" onSubmit={onSubmit} noValidate className="space-y-4">
           <Field label="শিরোনাম" error={errors.title?.message}><Input {...register("title")} /></Field>
@@ -102,16 +104,16 @@ export function BannersPanel({ banners }: { banners: Banner[] }) {
           <Field label="ইমেজ URL" error={errors.image?.message}><Input {...register("image")} placeholder="https://..." /></Field>
           <Field label="লিংক" error={errors.link?.message}><Input {...register("link")} placeholder="/category/electronics" /></Field>
           <Field label="অবস্থান">
-            <Select {...register("position")}><option value="hero">হিরো</option><option value="promo">প্রোমো</option><option value="category">ক্যাটেগরি</option></Select>
+            <Select {...register("position")}><option value="hero"><T k="হিরো" /></option><option value="promo"><T k="প্রোমো" /></option><option value="category"><T k="ক্যাটেগরি" /></option></Select>
           </Field>
-          <label className="flex items-center gap-3 text-sm"><input type="checkbox" {...register("active")} className="h-5 w-5 accent-brand" /> সক্রিয়</label>
+          <label className="flex items-center gap-3 text-sm"><input type="checkbox" {...register("active")} className="h-5 w-5 accent-brand" /><T k="সক্রিয়" /></label>
         </form>
       </Modal>
 
       <ConfirmDialog
         open={toDelete !== null}
         title="ব্যানার মুছে ফেলবেন?"
-        description={`${toDelete?.title ?? ""} ব্যানারটি মুছে ফেলা হবে।`}
+        description={<>{toDelete?.title} <T k="ব্যানারটি মুছে ফেলা হবে।" /></>}
         confirmLabel="মুছে ফেলুন"
         pending={pending}
         onConfirm={confirmDelete}

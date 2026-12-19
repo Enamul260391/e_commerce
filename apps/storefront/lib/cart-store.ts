@@ -24,19 +24,26 @@ export const useCart = create<CartState>()(
       coupon: null,
       add: (product, qty, size, color) =>
         set((s) => {
+          const safeQty = Math.max(1, Math.min(99, Math.floor(qty) || 1));
           const k = lineKey(product.id, size, color);
           const exists = s.lines.some((l) => lineKey(l.product.id, l.size, l.color) === k);
           return {
             lines: exists
-              ? s.lines.map((l) => (lineKey(l.product.id, l.size, l.color) === k ? { ...l, qty: Math.min(99, l.qty + qty) } : l))
-              : [...s.lines, { product, qty, size, color }],
+              ? s.lines.map((l) => (lineKey(l.product.id, l.size, l.color) === k ? { ...l, qty: Math.min(99, l.qty + safeQty) } : l))
+              : [...s.lines, { product, qty: safeQty, size, color }],
           };
         }),
       setQty: (k, qty) =>
         set((s) => ({
-          lines: s.lines.map((l) => (lineKey(l.product.id, l.size, l.color) === k ? { ...l, qty: Math.max(1, Math.min(99, qty)) } : l)),
+          lines: s.lines.map((l) => (lineKey(l.product.id, l.size, l.color) === k ? { ...l, qty: Math.max(1, Math.min(99, Math.floor(qty) || 1)) } : l)),
         })),
-      remove: (k) => set((s) => ({ lines: s.lines.filter((l) => lineKey(l.product.id, l.size, l.color) !== k) })),
+      // A coupon only makes sense while there is something to discount. Clearing
+      // it here prevents an old coupon silently re-applying on the next add.
+      remove: (k) =>
+        set((s) => {
+          const lines = s.lines.filter((l) => lineKey(l.product.id, l.size, l.color) !== k);
+          return lines.length === 0 ? { lines, coupon: null } : { lines };
+        }),
       setCoupon: (coupon) => set({ coupon }),
       clear: () => set({ lines: [], coupon: null }),
     }),

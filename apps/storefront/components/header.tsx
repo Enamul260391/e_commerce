@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Search, User } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getCategories, listTenants } from "@repo/api-client";
-import { LocaleSwitcher } from "@repo/ui";
+import { LocaleSwitcher, T } from "@repo/ui";
 import { currentTenant } from "@/lib/tenant-context";
 import { setLocale } from "@/app/actions";
 import { CartBadge } from "./cart-badge";
@@ -16,9 +16,9 @@ export async function Header() {
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand font-bold text-brand-fg">{tenant.logoText}</span>
           <span className="font-semibold">{tenant.name}</span>
         </Link>
-        <nav aria-label="ক্যাটেগরি" className="ml-6 hidden gap-5 text-sm lg:flex">
+        <nav aria-label={t("ক্যাটেগরি")} className="ml-6 hidden gap-5 text-sm lg:flex">
           {categories.map((c) => (
-            <Link key={c.id} href={`/category/${c.slug}`} className="text-muted hover:text-ink">{c.name}</Link>
+            <Link key={c.id} href={`/category/${c.slug}`} className="text-muted hover:text-ink"><T k={c.name} /></Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
@@ -36,9 +36,9 @@ export async function Header() {
           <CartBadge />
         </div>
       </div>
-      <nav aria-label="ক্যাটেগরি (মোবাইল)" className="flex gap-4 overflow-x-auto border-t border-line px-4 py-2 text-sm lg:hidden">
+      <nav aria-label={t("ক্যাটেগরি (মোবাইল)")} className="flex gap-4 overflow-x-auto border-t border-line px-4 py-2 text-sm lg:hidden">
         {categories.map((c) => (
-          <Link key={c.id} href={`/category/${c.slug}`} className="shrink-0 text-muted hover:text-ink">{c.name}</Link>
+          <Link key={c.id} href={`/category/${c.slug}`} className="shrink-0 text-muted hover:text-ink"><T k={c.name} /></Link>
         ))}
       </nav>
     </header>
