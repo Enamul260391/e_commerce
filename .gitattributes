@@ -1,0 +1,2 @@
+# Husky hooks must keep LF endings, otherwise `sh` fails on Windows checkouts.
+.husky/* text eol=lf

@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "lint": "turbo lint",
+    "lint": "turbo lint --concurrency=2",
     "test": "turbo test",
-    "typecheck": "turbo typecheck",
+    "typecheck": "turbo typecheck --concurrency=2",
+    "check": "turbo typecheck lint --concurrency=2",
     "format": "prettier --write .",
     "prepare": "husky",
     "test:e2e": "turbo test:e2e"
